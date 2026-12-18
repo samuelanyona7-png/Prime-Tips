@@ -1,0 +1,2479 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#05070d">
+<title>PRIME TIPS — Premium Football Predictions</title>
+<meta name="description" content="PRIME TIPS — expert football predictions, VIP tips, bankers, accumulators and daily results.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<style>
+:root{
+  --bg:#05070d; --bg2:#0a0e1a; --bg3:#0d1322;
+  --card:#101624; --card2:#141b2d; --border:#1e2638; --border2:#2a3450;
+  --green:#00d26a; --green2:#0ea15c; --green-soft:rgba(0,210,106,.12);
+  --text:#e8edf7; --muted:#8b96ad; --muted2:#5f6b82;
+  --red:#ef4444; --yellow:#f59e0b; --blue:#3b82f6; --purple:#8b5cf6;
+  --radius:14px; --radius-sm:10px;
+  --shadow:0 10px 30px rgba(0,0,0,.45);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  font-family:'Inter',system-ui,-apple-system,sans-serif;
+  background:var(--bg); color:var(--text);
+  -webkit-font-smoothing:antialiased; line-height:1.5;
+  min-height:100vh; overflow-x:hidden;
+}
+body::before{
+  content:''; position:fixed; inset:0; z-index:-1;
+  background:
+    radial-gradient(900px 500px at 85% -10%, rgba(0,210,106,.10), transparent 60%),
+    radial-gradient(700px 400px at -10% 10%, rgba(59,130,246,.07), transparent 60%),
+    linear-gradient(180deg,var(--bg) 0%, var(--bg2) 100%);
+}
+a{color:inherit;text-decoration:none}
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+input,select,textarea{font-family:inherit;font-size:14px}
+img{max-width:100%;display:block}
+::selection{background:var(--green);color:#00150a}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-track{background:var(--bg2)}
+::-webkit-scrollbar-thumb{background:#1e2638;border-radius:6px}
+::-webkit-scrollbar-thumb:hover{background:#2a3450}
+
+header{
+  position:sticky; top:0; z-index:60;
+  background:rgba(5,7,13,.85); backdrop-filter:blur(14px);
+  border-bottom:1px solid var(--border);
+}
+.nav{
+  max-width:1280px; margin:0 auto; padding:0 18px;
+  height:64px; display:flex; align-items:center; gap:18px;
+}
+.logo{display:flex;align-items:center;gap:10px;font-weight:900;font-size:19px;letter-spacing:-.5px;flex-shrink:0}
+.logo-badge{
+  width:36px;height:36px;border-radius:10px;
+  background:linear-gradient(135deg,var(--green),#00a854);
+  display:grid;place-items:center;color:#001a0d;font-size:18px;
+  box-shadow:0 4px 14px rgba(0,210,106,.35);
+}
+.logo span.t1{color:var(--text)}
+.logo span.t2{color:var(--green)}
+.nav-links{display:flex;align-items:center;gap:4px;margin-left:8px}
+.nav-links a{
+  padding:8px 12px;border-radius:9px;font-size:14px;font-weight:600;
+  color:var(--muted);transition:.18s;white-space:nowrap;
+}
+.nav-links a:hover{color:var(--text);background:var(--card)}
+.nav-links a.active{color:var(--green);background:var(--green-soft)}
+.nav-right{margin-left:auto;display:flex;align-items:center;gap:10px}
+.nav-user{display:flex;align-items:center;gap:8px}
+.avatar{
+  width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,var(--green),#0a7a45);
+  display:grid;place-items:center;font-weight:800;font-size:13px;color:#001a0d;
+}
+.hamburger{display:none;width:40px;height:40px;border-radius:10px;background:var(--card);border:1px solid var(--border);color:var(--text);font-size:17px}
+
+.drawer{position:fixed; inset:0; z-index:90; display:none;}
+.drawer.open{display:block}
+.drawer-bg{position:absolute;inset:0;background:rgba(0,0,0,.6);backdrop-filter:blur(2px)}
+.drawer-panel{
+  position:absolute; top:0; right:0; height:100%; width:min(310px,86vw);
+  background:var(--bg2); border-left:1px solid var(--border);
+  padding:18px; display:flex; flex-direction:column; gap:6px;
+  animation:slideIn .22s ease; overflow-y:auto;
+}
+@keyframes slideIn{from{transform:translateX(100%)}to{transform:translateX(0)}}
+.drawer-panel a{
+  padding:12px 14px;border-radius:10px;font-weight:600;color:var(--muted);
+  display:flex;align-items:center;gap:11px;font-size:14.5px;
+}
+.drawer-panel a:hover,.drawer-panel a.active{background:var(--card);color:var(--text)}
+.drawer-panel a.active{color:var(--green);background:var(--green-soft)}
+.drawer-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.drawer-head .close{width:38px;height:38px;border-radius:10px;background:var(--card);border:1px solid var(--border);font-size:16px}
+.drawer-sep{height:1px;background:var(--border);margin:10px 0}
+
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  padding:10px 16px;border-radius:10px;font-weight:700;font-size:14px;
+  transition:.18s; border:1px solid transparent; white-space:nowrap;
+}
+.btn-primary{background:linear-gradient(135deg,var(--green),#00a854);color:#001a0d;box-shadow:0 4px 14px rgba(0,210,106,.28)}
+.btn-primary:hover{transform:translateY(-1px);box-shadow:0 6px 18px rgba(0,210,106,.4)}
+.btn-ghost{background:var(--card);border:1px solid var(--border);color:var(--text)}
+.btn-ghost:hover{border-color:var(--border2);background:var(--card2)}
+.btn-danger{background:rgba(239,68,68,.14);border:1px solid rgba(239,68,68,.35);color:#fca5a5}
+.btn-danger:hover{background:rgba(239,68,68,.22)}
+.btn-sm{padding:7px 11px;font-size:12.5px;border-radius:8px}
+.btn-block{width:100%}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+
+main{max-width:1280px;margin:0 auto;padding:22px 18px 70px;min-height:60vh}
+.section{margin-bottom:34px}
+.section-head{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:16px;flex-wrap:wrap}
+.section-title{font-size:19px;font-weight:800;letter-spacing:-.3px;display:flex;align-items:center;gap:10px}
+.section-title i{color:var(--green);font-size:16px}
+.section-sub{color:var(--muted);font-size:13px;margin-top:3px}
+.link-more{color:var(--green);font-size:13px;font-weight:700;display:inline-flex;align-items:center;gap:6px}
+.link-more:hover{gap:9px}
+
+.hero{
+  position:relative; overflow:hidden; border-radius:20px;
+  background:linear-gradient(135deg,#0c1424 0%,#0a1a14 55%,#07130e 100%);
+  border:1px solid var(--border); padding:34px 28px; margin-bottom:26px;
+}
+.hero::after{
+  content:''; position:absolute; right:-80px; top:-80px; width:320px; height:320px;
+  background:radial-gradient(circle,rgba(0,210,106,.22),transparent 70%); border-radius:50%;
+}
+.hero-inner{position:relative;z-index:1;max-width:640px}
+.hero h1{font-size:clamp(26px,4.4vw,40px);font-weight:900;letter-spacing:-1.2px;line-height:1.1;margin-bottom:12px}
+.hero h1 .g{color:var(--green)}
+.hero p{color:var(--muted);font-size:15px;margin-bottom:20px;max-width:520px}
+.hero-actions{display:flex;gap:10px;flex-wrap:wrap}
+.hero-badges{display:flex;gap:8px;flex-wrap:wrap;margin-top:22px}
+.badge-pill{
+  display:inline-flex;align-items:center;gap:7px;padding:7px 12px;border-radius:999px;
+  background:rgba(255,255,255,.05);border:1px solid var(--border);font-size:12.5px;font-weight:600;color:var(--muted);
+}
+.badge-pill i{color:var(--green);font-size:11px}
+
+.announce{
+  display:flex;align-items:center;gap:12px;padding:12px 16px;border-radius:12px;
+  background:linear-gradient(90deg,rgba(0,210,106,.14),rgba(0,210,106,.03));
+  border:1px solid rgba(0,210,106,.28);margin-bottom:22px;font-size:13.5px;
+}
+.announce i{color:var(--green);font-size:15px;flex-shrink:0}
+.announce b{color:var(--green)}
+
+.stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px}
+.stat-card{
+  background:var(--card);border:1px solid var(--border);border-radius:var(--radius);
+  padding:16px;position:relative;overflow:hidden;
+}
+.stat-card::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--green)}
+.stat-card.won::before{background:var(--green)}
+.stat-card.lost::before{background:var(--red)}
+.stat-card.void::before{background:var(--yellow)}
+.stat-card.pending::before{background:var(--blue)}
+.stat-value{font-size:26px;font-weight:900;letter-spacing:-.8px;line-height:1}
+.stat-label{font-size:12px;color:var(--muted);margin-top:5px;font-weight:600;text-transform:uppercase;letter-spacing:.4px}
+
+.match-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:14px}
+.match-card{
+  background:var(--card);border:1px solid var(--border);border-radius:var(--radius);
+  overflow:hidden;transition:.2s;position:relative;
+}
+.match-card:hover{border-color:var(--border2);transform:translateY(-2px);box-shadow:var(--shadow)}
+.mc-top{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  padding:10px 14px;background:var(--bg3);border-bottom:1px solid var(--border);
+  font-size:11.5px;color:var(--muted);font-weight:600;
+}
+.mc-top .league{display:flex;align-items:center;gap:7px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mc-top .league i{color:var(--green);font-size:10px}
+.mc-date{flex-shrink:0;display:flex;align-items:center;gap:6px}
+.mc-body{padding:16px 14px}
+.mc-teams{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}
+.mc-team{display:flex;flex-direction:column;align-items:center;gap:7px;flex:1;min-width:0}
+.mc-team .logo{width:40px;height:40px;border-radius:50%;background:var(--bg3);border:1px solid var(--border);display:grid;place-items:center;overflow:hidden;font-size:11px;color:var(--muted);flex-shrink:0}
+.mc-team .logo img{width:100%;height:100%;object-fit:cover}
+.mc-team .name{font-size:13px;font-weight:700;text-align:center;line-height:1.2;word-break:break-word}
+.mc-vs{font-size:11px;color:var(--muted2);font-weight:800;flex-shrink:0}
+.mc-pred{
+  background:var(--bg3);border:1px solid var(--border);border-radius:10px;
+  padding:11px 13px;display:flex;align-items:center;justify-content:space-between;gap:10px;
+}
+.mc-pred .p-label{font-size:10.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;font-weight:700}
+.mc-pred .p-value{font-size:14.5px;font-weight:800;color:var(--green);margin-top:2px}
+.mc-odds{text-align:right;flex-shrink:0}
+.mc-odds .o-val{font-size:18px;font-weight:900;letter-spacing:-.5px}
+.mc-odds .o-label{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;font-weight:700}
+.mc-foot{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  padding:10px 14px;border-top:1px solid var(--border);background:var(--bg3);
+}
+.tag{
+  display:inline-flex;align-items:center;gap:5px;padding:4px 9px;border-radius:6px;
+  font-size:10.5px;font-weight:800;text-transform:uppercase;letter-spacing:.4px;
+}
+.tag-free{background:rgba(59,130,246,.16);color:#93c5fd;border:1px solid rgba(59,130,246,.3)}
+.tag-vip{background:linear-gradient(135deg,rgba(245,158,11,.2),rgba(245,158,11,.05));color:#fcd34d;border:1px solid rgba(245,158,11,.35)}
+.tag-won{background:rgba(0,210,106,.16);color:var(--green);border:1px solid rgba(0,210,106,.35)}
+.tag-lost{background:rgba(239,68,68,.16);color:#fca5a5;border:1px solid rgba(239,68,68,.35)}
+.tag-void{background:rgba(245,158,11,.16);color:#fcd34d;border:1px solid rgba(245,158,11,.35)}
+.tag-pending{background:rgba(139,150,173,.14);color:var(--muted);border:1px solid var(--border)}
+.tag-conf{background:rgba(139,92,246,.16);color:#c4b5fd;border:1px solid rgba(139,92,246,.3)}
+.mc-score{font-size:13px;font-weight:800;color:var(--text)}
+.mc-score span{color:var(--green)}
+.mc-actions{display:flex;gap:6px}
+.icon-btn{
+  width:32px;height:32px;border-radius:8px;background:var(--card2);border:1px solid var(--border);
+  display:grid;place-items:center;font-size:12.5px;color:var(--muted);transition:.16s;
+}
+.icon-btn:hover{color:var(--text);border-color:var(--border2)}
+.icon-btn.danger:hover{color:#fca5a5;border-color:rgba(239,68,68,.4)}
+
+.filter-bar{
+  display:flex;gap:10px;flex-wrap:wrap;align-items:center;
+  background:var(--card);border:1px solid var(--border);border-radius:var(--radius);
+  padding:12px;margin-bottom:18px;
+}
+.filter-bar .f-group{display:flex;flex-direction:column;gap:4px;flex:1;min-width:140px}
+.filter-bar label{font-size:10.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;font-weight:700}
+.filter-bar input,.filter-bar select{
+  background:var(--bg3);border:1px solid var(--border);border-radius:8px;
+  padding:8px 10px;color:var(--text);outline:none;font-size:13px;width:100%;
+}
+.filter-bar input:focus,.filter-bar select:focus{border-color:var(--green)}
+.filter-bar .f-search{min-width:200px;flex:2}
+
+.chip-row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+.chip{
+  padding:8px 13px;border-radius:9px;background:var(--card);border:1px solid var(--border);
+  font-size:12.5px;font-weight:700;color:var(--muted);transition:.16s;white-space:nowrap;
+}
+.chip:hover{color:var(--text);border-color:var(--border2)}
+.chip.active{background:var(--green-soft);border-color:rgba(0,210,106,.4);color:var(--green)}
+
+.empty{
+  text-align:center;padding:52px 20px;background:var(--card);
+  border:1px dashed var(--border2);border-radius:var(--radius);color:var(--muted);
+}
+.empty i{font-size:38px;color:var(--muted2);margin-bottom:14px;display:block}
+.empty h3{font-size:16px;color:var(--text);margin-bottom:6px;font-weight:800}
+.empty p{font-size:13.5px;max-width:380px;margin:0 auto}
+.loading{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:60px;gap:14px;color:var(--muted)}
+.spinner{
+  width:36px;height:36px;border:3px solid var(--border);border-top-color:var(--green);
+  border-radius:50%;animation:spin .8s linear infinite;
+}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+.table-wrap{overflow-x:auto;border:1px solid var(--border);border-radius:var(--radius);background:var(--card)}
+table{width:100%;border-collapse:collapse;font-size:13px;min-width:640px}
+thead{background:var(--bg3)}
+th{
+  text-align:left;padding:12px 14px;font-size:11px;text-transform:uppercase;
+  letter-spacing:.5px;color:var(--muted);font-weight:800;border-bottom:1px solid var(--border);white-space:nowrap;
+}
+td{padding:12px 14px;border-bottom:1px solid var(--border);vertical-align:middle}
+tbody tr:last-child td{border-bottom:none}
+tbody tr:hover{background:var(--bg3)}
+.t-team{display:flex;flex-direction:column;gap:2px}
+.t-team b{font-weight:700;font-size:13px}
+.t-team small{color:var(--muted);font-size:11px}
+
+.modal-bg{
+  position:fixed;inset:0;z-index:100;background:rgba(0,0,0,.7);
+  backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;padding:18px;
+  animation:fade .18s ease;
+}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+.modal{
+  background:var(--bg2);border:1px solid var(--border);border-radius:18px;
+  width:100%;max-width:600px;max-height:90vh;overflow-y:auto;
+  box-shadow:0 24px 60px rgba(0,0,0,.6);animation:pop .22s ease;
+}
+@keyframes pop{from{transform:scale(.96);opacity:0}to{transform:scale(1);opacity:1}}
+.modal.wide{max-width:820px}
+.modal-head{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:18px 20px;border-bottom:1px solid var(--border);position:sticky;top:0;background:var(--bg2);z-index:2;
+}
+.modal-head h3{font-size:16px;font-weight:800;display:flex;align-items:center;gap:9px}
+.modal-head h3 i{color:var(--green)}
+.modal-close{width:34px;height:34px;border-radius:9px;background:var(--card);border:1px solid var(--border);font-size:14px}
+.modal-body{padding:20px}
+.modal-foot{padding:16px 20px;border-top:1px solid var(--border);display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}
+
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.form-grid .full{grid-column:1/-1}
+.field{display:flex;flex-direction:column;gap:6px}
+.field label{font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.4px}
+.field input,.field select,.field textarea{
+  background:var(--bg3);border:1px solid var(--border);border-radius:9px;
+  padding:10px 12px;color:var(--text);outline:none;font-size:13.5px;width:100%;
+}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--green);box-shadow:0 0 0 3px rgba(0,210,106,.1)}
+.field textarea{resize:vertical;min-height:80px;font-family:inherit}
+.field small{font-size:11px;color:var(--muted2)}
+.check-row{display:flex;align-items:center;gap:8px;padding:9px 12px;background:var(--bg3);border:1px solid var(--border);border-radius:9px;font-size:13px;font-weight:600}
+.check-row input{width:16px;height:16px;accent-color:var(--green);cursor:pointer}
+.cat-grid{display:flex;flex-wrap:wrap;gap:7px}
+.cat-check{
+  display:flex;align-items:center;gap:6px;padding:7px 11px;border-radius:8px;
+  background:var(--bg3);border:1px solid var(--border);font-size:12px;font-weight:600;cursor:pointer;
+}
+.cat-check input{accent-color:var(--green);width:14px;height:14px}
+.cat-check.checked{border-color:rgba(0,210,106,.45);background:var(--green-soft);color:var(--green)}
+
+#toasts{position:fixed;bottom:20px;right:20px;z-index:200;display:flex;flex-direction:column;gap:10px;max-width:340px}
+.toast{
+  display:flex;align-items:center;gap:11px;padding:13px 16px;border-radius:12px;
+  background:var(--card2);border:1px solid var(--border);box-shadow:var(--shadow);
+  font-size:13.5px;font-weight:600;animation:toastIn .25s ease;
+}
+@keyframes toastIn{from{transform:translateX(120%);opacity:0}to{transform:translateX(0);opacity:1}}
+.toast.success{border-color:rgba(0,210,106,.4)}
+.toast.success i{color:var(--green)}
+.toast.error{border-color:rgba(239,68,68,.4)}
+.toast.error i{color:var(--red)}
+.toast.info{border-color:rgba(59,130,246,.4)}
+.toast.info i{color:var(--blue)}
+
+.admin-tabs{display:flex;gap:6px;margin-bottom:18px;flex-wrap:wrap;border-bottom:1px solid var(--border);padding-bottom:2px}
+.admin-tab{
+  padding:10px 16px;border-radius:9px 9px 0 0;font-size:13.5px;font-weight:700;color:var(--muted);
+  border-bottom:2px solid transparent;transition:.16s;
+}
+.admin-tab:hover{color:var(--text)}
+.admin-tab.active{color:var(--green);border-bottom-color:var(--green);background:var(--green-soft)}
+.admin-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px;flex-wrap:wrap}
+.admin-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin-bottom:18px}
+
+.auth-wrap{max-width:420px;margin:24px auto}
+.auth-card{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:28px}
+.auth-card h2{font-size:22px;font-weight:900;letter-spacing:-.5px;margin-bottom:6px;text-align:center}
+.auth-card p.sub{color:var(--muted);font-size:13.5px;text-align:center;margin-bottom:22px}
+.auth-tabs{display:flex;gap:6px;background:var(--bg3);border-radius:11px;padding:5px;margin-bottom:20px}
+.auth-tab{flex:1;padding:9px;border-radius:8px;font-size:13.5px;font-weight:700;color:var(--muted);transition:.16s}
+.auth-tab.active{background:var(--card);color:var(--green);box-shadow:0 2px 8px rgba(0,0,0,.3)}
+.auth-alt{text-align:center;margin-top:16px;font-size:13px;color:var(--muted)}
+.auth-alt a{color:var(--green);font-weight:700}
+
+.vip-hero{
+  background:linear-gradient(135deg,#1a1206 0%,#2a1a05 50%,#0a0e1a 100%);
+  border:1px solid rgba(245,158,11,.3);border-radius:20px;padding:30px;margin-bottom:24px;
+  position:relative;overflow:hidden;
+}
+.vip-hero::after{content:'';position:absolute;right:-60px;top:-60px;width:240px;height:240px;background:radial-gradient(circle,rgba(245,158,11,.25),transparent 70%);border-radius:50%}
+.vip-hero h2{font-size:26px;font-weight:900;letter-spacing:-.8px;margin-bottom:8px;position:relative;z-index:1}
+.vip-hero h2 i{color:#fcd34d}
+.vip-hero p{color:#d6c9a8;font-size:14px;max-width:520px;position:relative;z-index:1;margin-bottom:18px}
+.packages{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px}
+.package{
+  background:var(--card);border:1px solid var(--border);border-radius:16px;padding:20px;
+  display:flex;flex-direction:column;gap:10px;position:relative;transition:.2s;
+}
+.package:hover{border-color:rgba(245,158,11,.4);transform:translateY(-3px)}
+.package.featured{border-color:rgba(245,158,11,.5);background:linear-gradient(180deg,rgba(245,158,11,.08),var(--card))}
+.package .pkg-name{font-size:14px;font-weight:800;text-transform:uppercase;letter-spacing:.5px;color:#fcd34d}
+.package .pkg-price{font-size:28px;font-weight:900;letter-spacing:-1px}
+.package .pkg-price small{font-size:13px;color:var(--muted);font-weight:600}
+.package .pkg-dur{font-size:12.5px;color:var(--muted)}
+.package ul{list-style:none;display:flex;flex-direction:column;gap:7px;font-size:12.5px;color:var(--muted);margin:6px 0;flex:1}
+.package ul li{display:flex;align-items:center;gap:8px}
+.package ul li i{color:var(--green);font-size:11px}
+.package .btn{margin-top:6px}
+
+.locked{
+  background:var(--card);border:1px dashed rgba(245,158,11,.35);border-radius:var(--radius);
+  padding:34px 20px;text-align:center;
+}
+.locked i.lock{font-size:36px;color:#fcd34d;margin-bottom:14px;display:block}
+.locked h3{font-size:17px;font-weight:800;margin-bottom:7px}
+.locked p{color:var(--muted);font-size:13.5px;max-width:400px;margin:0 auto 18px}
+
+.chart-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:18px;margin-bottom:18px}
+.chart-card h3{font-size:14px;font-weight:800;margin-bottom:12px;display:flex;align-items:center;gap:8px}
+.chart-card h3 i{color:var(--green)}
+.chart-box{position:relative;height:200px}
+
+footer{border-top:1px solid var(--border);background:var(--bg2);margin-top:40px}
+.footer-inner{max-width:1280px;margin:0 auto;padding:36px 18px 24px;display:grid;grid-template-columns:1.5fr 1fr 1fr 1fr;gap:28px}
+.footer-col h4{font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);margin-bottom:14px}
+.footer-col a,.footer-col p{display:block;color:var(--muted);font-size:13px;margin-bottom:9px;transition:.16s}
+.footer-col a:hover{color:var(--green)}
+.footer-brand p{margin-top:12px;max-width:280px;line-height:1.6}
+.footer-bottom{border-top:1px solid var(--border);padding:16px 18px;max-width:1280px;margin:0 auto;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:12.5px;color:var(--muted2)}
+.footer-social{display:flex;gap:9px}
+.footer-social a{width:34px;height:34px;border-radius:9px;background:var(--card);border:1px solid var(--border);display:grid;place-items:center;font-size:13px}
+.footer-social a:hover{border-color:var(--green);color:var(--green)}
+
+@media (max-width:960px){
+  .nav-links{display:none}
+  .hamburger{display:grid;place-items:center}
+  .footer-inner{grid-template-columns:1fr 1fr}
+}
+@media (max-width:640px){
+  main{padding:16px 12px 60px}
+  .nav{padding:0 12px;height:58px}
+  .logo{font-size:16.5px}
+  .logo-badge{width:32px;height:32px;font-size:16px}
+  .hero{padding:24px 18px;border-radius:16px}
+  .hero h1{font-size:24px}
+  .form-grid{grid-template-columns:1fr}
+  .match-grid{grid-template-columns:1fr}
+  .footer-inner{grid-template-columns:1fr;gap:20px}
+  .modal-body{padding:16px}
+  .modal-head{padding:14px 16px}
+  .modal-foot{padding:14px 16px}
+  .stat-value{font-size:22px}
+  #toasts{left:12px;right:12px;bottom:12px;max-width:none}
+  .filter-bar{padding:10px}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="nav">
+    <a href="#/" class="logo" aria-label="PRIME TIPS home">
+      <span class="logo-badge"><i class="fa-solid fa-futbol"></i></span>
+      <span><span class="t1">PRIME</span> <span class="t2">TIPS</span></span>
+    </a>
+    <nav class="nav-links" id="navLinks">
+      <a href="#/" data-route="home">Home</a>
+      <a href="#/cat/free" data-route="cat:free">Free Tips</a>
+      <a href="#/cat/vip" data-route="cat:vip">VIP</a>
+      <a href="#/cat/banker" data-route="cat:banker">Banker</a>
+      <a href="#/acca" data-route="acca">Accas</a>
+      <a href="#/results" data-route="results">Results</a>
+      <a href="#/about" data-route="about">About</a>
+    </nav>
+    <div class="nav-right">
+      <div class="nav-user" id="navUser"></div>
+      <button class="hamburger" id="hamburger" aria-label="Menu"><i class="fa-solid fa-bars"></i></button>
+    </div>
+  </div>
+</header>
+
+<div class="drawer" id="drawer">
+  <div class="drawer-bg" data-action="close-drawer"></div>
+  <div class="drawer-panel">
+    <div class="drawer-head">
+      <div class="logo">
+        <span class="logo-badge"><i class="fa-solid fa-futbol"></i></span>
+        <span><span class="t1">PRIME</span> <span class="t2">TIPS</span></span>
+      </div>
+      <button class="close" data-action="close-drawer" aria-label="Close"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <div id="drawerNav"></div>
+  </div>
+</div>
+
+<main id="app"></main>
+
+<footer>
+  <div class="footer-inner">
+    <div class="footer-col footer-brand">
+      <div class="logo">
+        <span class="logo-badge"><i class="fa-solid fa-futbol"></i></span>
+        <span><span class="t1">PRIME</span> <span class="t2">TIPS</span></span>
+      </div>
+      <p>Expert football predictions, daily bankers, accumulators and VIP tips. Built for punters who want an edge.</p>
+      <div class="footer-social" id="footerSocial"></div>
+    </div>
+    <div class="footer-col">
+      <h4>Predictions</h4>
+      <a href="#/cat/free">Free Tips</a>
+      <a href="#/cat/vip">VIP Tips</a>
+      <a href="#/cat/banker">Banker of the Day</a>
+      <a href="#/acca">Accumulators</a>
+      <a href="#/results">Results</a>
+    </div>
+    <div class="footer-col">
+      <h4>Company</h4>
+      <a href="#/about">About Us</a>
+      <a href="#/contact">Contact</a>
+      <a href="#/privacy">Privacy Policy</a>
+      <a href="#/terms">Terms &amp; Conditions</a>
+      <a href="#/responsible">Responsible Betting</a>
+    </div>
+    <div class="footer-col">
+      <h4>Account</h4>
+      <a href="#/login">Login</a>
+      <a href="#/register">Register</a>
+      <a href="#/dashboard">My Dashboard</a>
+      <a href="#/cat/vip">Upgrade to VIP</a>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span>© <span id="year"></span> PRIME TIPS. All rights reserved.</span>
+    <span>18+ | Bet responsibly | Predictions are not guarantees.</span>
+  </div>
+</footer>
+
+<div id="toasts"></div>
+<div id="modalRoot"></div>
+
+<script type="module">
+/* =====================================================================
+   PRIME TIPS — SINGLE FILE APP
+   ===================================================================== */
+
+/* =====================================================================
+   ✅ FIREBASE CONFIGURATION — YOUR LIVE PROJECT (time-711de)
+   ===================================================================== */
+const firebaseConfig = {
+  apiKey: "AIzaSyAGNBXFXYdHYxy1JJxC_BXPw42HJBAIdjU",
+  authDomain: "time-711de.firebaseapp.com",
+  projectId: "time-711de",
+  storageBucket: "time-711de.firebasestorage.app",
+  messagingSenderId: "499368788669",
+  appId: "1:499368788669:web:be9d397369dc020bb9edd4",
+  measurementId: "G-RXJ13SQ3VJ"
+};
+
+// Website payment API: set this to the URL of the NEW website-only Render service.
+const PAYMENT_API_BASE = "https://YOUR-NEW-WEBSITE-PAYMENTS.onrender.com";
+
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {
+  getAuth, onAuthStateChanged, createUserWithEmailAndPassword,
+  signInWithEmailAndPassword, signOut, sendPasswordResetEmail,
+  updateProfile
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {
+  getFirestore, collection, doc, getDoc, setDoc, addDoc,
+  updateDoc, deleteDoc, onSnapshot, query, where, serverTimestamp,
+  Timestamp
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+/* ---------- CATEGORY METADATA ---------- */
+const CATEGORIES = {
+  free:      { name: "Free Tips",          icon: "fa-gift" },
+  vip:       { name: "VIP Tips",           icon: "fa-crown" },
+  banker:    { name: "Banker of the Day",  icon: "fa-star" },
+  dc:        { name: "Double Chance",      icon: "fa-shield-halved" },
+  over15:    { name: "Over 1.5 Goals",     icon: "fa-arrow-up" },
+  over25:    { name: "Over 2.5 Goals",     icon: "fa-arrow-up" },
+  under25:   { name: "Under 2.5 Goals",    icon: "fa-arrow-down" },
+  btts:      { name: "BTTS",               icon: "fa-right-left" },
+  cs:        { name: "Correct Score",      icon: "fa-bullseye" },
+  "1x2":     { name: "1X2",                icon: "fa-scale-balanced" },
+  draw:      { name: "Draw Tips",          icon: "fa-equals" },
+  ht:        { name: "Half-Time",          icon: "fa-clock" },
+  handicap:  { name: "Handicap",           icon: "fa-hand" },
+  single:    { name: "Single Bets",        icon: "fa-1" },
+  acca:      { name: "Accumulators",       icon: "fa-layer-group" },
+  odds2:     { name: "2 Odds",             icon: "fa-hashtag" },
+  odds5:     { name: "5 Odds",             icon: "fa-hashtag" },
+  odds10:    { name: "10 Odds",            icon: "fa-hashtag" },
+  odds20:    { name: "20 Odds",            icon: "fa-hashtag" },
+  odds50:    { name: "50 Odds",            icon: "fa-hashtag" },
+  weekend:   { name: "Weekend",            icon: "fa-calendar-days" }
+};
+
+const CONFIGURED = !firebaseConfig.apiKey.includes("YOUR_");
+
+/* ---------- GLOBAL STATE ---------- */
+const state = {
+  user: null,
+  userDoc: null,
+  isAdmin: false,
+  isVip: false,
+  predictions: [],
+  accumulators: [],
+  settings: {},
+  unsubs: [],
+  queryResults: {},
+  ready: false,
+  route: location.hash || "#/",
+  filters: { date: "", search: "", league: "", type: "", odds: "" },
+  adminTab: "predictions",
+  adminUsers: [],
+  _pendingFocus: null
+};
+
+/* ---------- UTILS ---------- */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+function esc(str) {
+  if (str === null || str === undefined) return "";
+  return String(str)
+    .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;").replace(/'/g, "&#039;");
+}
+function toast(msg, type = "info") {
+  const icons = { success: "fa-circle-check", error: "fa-circle-exclamation", info: "fa-circle-info" };
+  const el = document.createElement("div");
+  el.className = `toast ${type}`;
+  el.innerHTML = `<i class="fa-solid ${icons[type] || icons.info}"></i><span>${esc(msg)}</span>`;
+  $("#toasts").appendChild(el);
+  setTimeout(() => { el.style.opacity = "0"; el.style.transform = "translateX(120%)"; el.style.transition = ".3s"; }, 3200);
+  setTimeout(() => el.remove(), 3600);
+}
+function openModal(html, wide = false) {
+  const root = $("#modalRoot");
+  root.innerHTML = `<div class="modal-bg" data-action="modal-bg"><div class="modal ${wide ? "wide" : ""}">${html}</div></div>`;
+  document.body.style.overflow = "hidden";
+}
+function closeModal() {
+  $("#modalRoot").innerHTML = "";
+  document.body.style.overflow = "";
+}
+function confirmDialog(message, title = "Confirm") {
+  return new Promise((resolve) => {
+    openModal(`
+      <div class="modal-head">
+        <h3><i class="fa-solid fa-triangle-exclamation" style="color:var(--yellow)"></i> ${esc(title)}</h3>
+        <button class="modal-close" data-action="modal-close"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="modal-body"><p style="font-size:14px;color:var(--muted)">${esc(message)}</p></div>
+      <div class="modal-foot">
+        <button class="btn btn-ghost" data-action="modal-close">Cancel</button>
+        <button class="btn btn-danger" id="confirmYes">Confirm</button>
+      </div>
+    `);
+    $("#confirmYes").addEventListener("click", () => { closeModal(); resolve(true); });
+    $("#modalRoot").addEventListener("click", (e) => {
+      if (e.target.closest('[data-action="modal-close"]') || e.target.classList.contains("modal-bg")) resolve(false);
+    }, { once: true });
+  });
+}
+function fmtDate(d, opts = { weekday: "short", day: "2-digit", month: "short" }) {
+  if (!d) return "";
+  return d.toLocaleDateString("en-GB", opts);
+}
+function fmtTime(d) {
+  if (!d) return "";
+  return d.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
+}
+function toDate(v) {
+  if (!v) return null;
+  if (v.toDate) return v.toDate();
+  const d = new Date(v);
+  return isNaN(d) ? null : d;
+}
+function localISO(d) {
+  const p = (n) => String(n).padStart(2, "0");
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
+}
+function todayISO() { return localISO(new Date()); }
+function isSameDay(d, iso) {
+  if (!d || !iso) return false;
+  return localISO(d) === iso;
+}
+function initials(name) {
+  if (!name) return "?";
+  return name.trim().split(/\s+/).slice(0, 2).map(w => w[0]).join("").toUpperCase();
+}
+
+/* ---------- FIREBASE INIT ---------- */
+let app, auth, db;
+if (CONFIGURED) {
+  try {
+    app = initializeApp(firebaseConfig);
+    auth = getAuth(app);
+    db = getFirestore(app);
+  } catch (e) {
+    console.error("Firebase init failed", e);
+  }
+}
+
+/* =====================================================================
+   ADMIN CHECK — hardcoded UID (matches rules) + optional admin doc
+   ===================================================================== */
+async function checkIsAdmin(uid) {
+  try {
+    const a = await getDoc(doc(db, "admins", uid));
+    return a.exists() && a.data()?.active === true;
+  } catch (e) { return false; }
+}
+
+/* =====================================================================
+   AUTH UI
+   ===================================================================== */
+function renderNavUser() {
+  const el = $("#navUser");
+  if (!el) return;
+  if (state.user) {
+    el.innerHTML = `
+      <a href="#/dashboard" class="btn btn-ghost btn-sm" title="Dashboard">
+        <span class="avatar">${esc(initials(state.user.displayName || state.user.email))}</span>
+      </a>
+      ${state.isAdmin ? `<a href="#/admin" class="btn btn-primary btn-sm"><i class="fa-solid fa-shield-halved"></i> Admin</a>` : ""}
+      <button class="btn btn-ghost btn-sm" data-action="logout"><i class="fa-solid fa-right-from-bracket"></i></button>
+    `;
+  } else {
+    el.innerHTML = `
+      <a href="#/login" class="btn btn-ghost btn-sm">Login</a>
+      <a href="#/register" class="btn btn-primary btn-sm">Join Free</a>
+    `;
+  }
+}
+
+function renderDrawerNav() {
+  const el = $("#drawerNav");
+  if (!el) return;
+  const links = [
+    ["#/", "Home", "fa-house"],
+    ["#/cat/free", "Free Tips", "fa-gift"],
+    ["#/cat/vip", "VIP Tips", "fa-crown"],
+    ["#/cat/banker", "Banker of the Day", "fa-star"],
+    ["#/acca", "Accas", "fa-layer-group"],
+    ["#/results", "Results", "fa-chart-line"],
+    ["#/about", "About", "fa-circle-info"],
+    ["#/contact", "Contact", "fa-envelope"],
+    ["#/responsible", "Responsible Betting", "fa-shield-heart"]
+  ];
+  let html = links.map(([h, t, i]) =>
+    `<a href="${h}" data-action="close-drawer"><i class="fa-solid ${i}"></i> ${t}</a>`
+  ).join("");
+  html += `<div class="drawer-sep"></div>`;
+  if (state.user) {
+    html += `<a href="#/dashboard" data-action="close-drawer"><i class="fa-solid fa-user"></i> My Dashboard</a>`;
+    if (state.isAdmin) html += `<a href="#/admin" data-action="close-drawer"><i class="fa-solid fa-shield-halved"></i> Admin Panel</a>`;
+    html += `<a href="#" data-action="logout"><i class="fa-solid fa-right-from-bracket"></i> Logout</a>`;
+  } else {
+    html += `<a href="#/login" data-action="close-drawer"><i class="fa-solid fa-right-to-bracket"></i> Login</a>`;
+    html += `<a href="#/register" data-action="close-drawer"><i class="fa-solid fa-user-plus"></i> Register</a>`;
+  }
+  el.innerHTML = html;
+}
+
+async function doLogin(email, password) {
+  const cred = await signInWithEmailAndPassword(auth, email, password);
+  return cred.user;
+}
+async function doRegister(email, password, name) {
+  const cred = await createUserWithEmailAndPassword(auth, email, password);
+  await updateProfile(cred.user, { displayName: name });
+  await setDoc(doc(db, "users", cred.user.uid), {
+    email, name, createdAt: serverTimestamp(), vipUntil: null
+  });
+  return cred.user;
+}
+async function doLogout() {
+  await signOut(auth);
+  toast("Logged out", "success");
+  location.hash = "#/";
+}
+
+/* =====================================================================
+   DATA SUBSCRIPTIONS
+   ===================================================================== */
+function teardown() {
+  state.unsubs.forEach(u => { try { u(); } catch (e) {} });
+  state.unsubs = [];
+  state.queryResults = {};
+  // Reset — force fresh render once new data arrives
+  state.predictions = [];
+  state.accumulators = [];
+  state.ready = false;
+}
+
+function mergePredictions() {
+  const map = new Map();
+  Object.values(state.queryResults).forEach(arr => {
+    arr.forEach(p => {
+      if (!map.has(p.id)) map.set(p.id, p);
+    });
+  });
+  return [...map.values()];
+}
+
+function subscribePredictions() {
+  const predsCol = collection(db, "predictions");
+  const name = (n) => `pred_${n}`;
+  const register = (n, q) => {
+    const unsub = onSnapshot(q, snap => {
+      state.queryResults[name(n)] = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+      state.predictions = mergePredictions();
+      state.ready = true;
+      renderCurrent();
+    }, err => {
+      console.warn("predictions query error:", n, err.message);
+      // Still mark ready so user isn't stuck on loading forever
+      state.ready = true;
+      renderCurrent();
+    });
+    state.unsubs.push(unsub);
+  };
+
+  if (state.isAdmin || state.isVip) {
+    // Admin / VIP: full collection access, no filters required
+    register("all", predsCol);
+  } else {
+    // Public: free published predictions + all settled results (transparency)
+    // The `published == true` filter matches the Firestore rule so the query succeeds.
+    register("free", query(predsCol, where("vip", "==", false), where("published", "==", true)));
+    register("won",  query(predsCol, where("status", "==", "won")));
+    register("lost", query(predsCol, where("status", "==", "lost")));
+    register("void", query(predsCol, where("status", "==", "void")));
+  }
+}
+
+function subscribeAccumulators() {
+  const col = collection(db, "accumulators");
+  const q = (state.isAdmin || state.isVip)
+    ? col
+    : query(col, where("vip", "==", false), where("published", "==", true));
+  const unsub = onSnapshot(q, snap => {
+    state.accumulators = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+    renderCurrent();
+  }, err => console.warn("accas query error:", err.message));
+  state.unsubs.push(unsub);
+}
+
+function subscribeSettings() {
+  const unsub = onSnapshot(doc(db, "settings", "site"), snap => {
+    state.settings = snap.exists() ? snap.data() : {};
+    renderFooterSocial();
+    renderCurrent();
+  }, err => console.warn("settings error:", err.message));
+  state.unsubs.push(unsub);
+}
+
+function subscribeAllData() {
+  teardown();
+  subscribePredictions();
+  subscribeAccumulators();
+  subscribeSettings();
+  if (state.isAdmin) subscribeUsers();
+}
+
+let usersUnsub = null;
+function subscribeUsers() {
+  if (usersUnsub) { try { usersUnsub(); } catch (e) {} usersUnsub = null; }
+  usersUnsub = onSnapshot(collection(db, "users"), snap => {
+    state.adminUsers = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+    if (state.route === "#/admin" && state.adminTab === "users") renderCurrent();
+  }, err => console.warn("users query error:", err.message));
+}
+
+/* ---------- LIVE USER DOC — VIP status updates in real time ---------- */
+let userDocUnsub = null;
+function subscribeUserDoc(uid) {
+  if (userDocUnsub) { try { userDocUnsub(); } catch (e) {} userDocUnsub = null; }
+  if (!uid) return;
+  userDocUnsub = onSnapshot(doc(db, "users", uid), snap => {
+    if (!snap.exists()) return;
+    const data = snap.data();
+    state.userDoc = data;
+    const vu = toDate(data.vipUntil);
+    const newIsVip = !!(vu && vu > new Date());
+    if (newIsVip !== state.isVip) {
+      state.isVip = newIsVip;
+      // VIP status changed — re-subscribe to refresh prediction access
+      subscribeAllData();
+      renderCurrent();
+      if (newIsVip) toast("VIP access activated — enjoy!", "success");
+    }
+  }, err => console.warn("user doc error:", err.message));
+}
+
+/* =====================================================================
+   AUTH STATE
+   ===================================================================== */
+if (CONFIGURED) {
+  onAuthStateChanged(auth, async (user) => {
+    state.user = user;
+    if (user) {
+      // Admin check
+      state.isAdmin = await checkIsAdmin(user.uid);
+      // User doc
+      try {
+        const u = await getDoc(doc(db, "users", user.uid));
+        if (u.exists()) {
+          state.userDoc = u.data();
+          const vu = toDate(state.userDoc.vipUntil);
+          state.isVip = !!(vu && vu > new Date());
+        } else {
+          await setDoc(doc(db, "users", user.uid), {
+            email: user.email, name: user.displayName || "", createdAt: serverTimestamp(), vipUntil: null
+          });
+          state.userDoc = { email: user.email, name: user.displayName || "", vipUntil: null };
+          state.isVip = false;
+        }
+      } catch (e) { console.warn(e); }
+      // Live listen on user doc — VIP status changes without page refresh
+      subscribeUserDoc(user.uid);
+    } else {
+      state.isAdmin = false; state.isVip = false; state.userDoc = null;
+      if (userDocUnsub) { try { userDocUnsub(); } catch (e) {} userDocUnsub = null; }
+    }
+    renderNavUser();
+    renderDrawerNav();
+    subscribeAllData();
+    if (state.route === "#/login" || state.route === "#/register") location.hash = "#/";
+    renderCurrent();
+  });
+}
+
+/* =====================================================================
+   FOOTER SOCIAL
+   ===================================================================== */
+function renderFooterSocial() {
+  const el = $("#footerSocial");
+  if (!el) return;
+  const s = state.settings || {};
+  let html = "";
+  if (s.telegram) html += `<a href="${esc(s.telegram)}" target="_blank" rel="noopener" title="Telegram"><i class="fa-brands fa-telegram"></i></a>`;
+  if (s.whatsapp) html += `<a href="https://wa.me/${esc(String(s.whatsapp).replace(/\D/g, ""))}" target="_blank" rel="noopener" title="WhatsApp"><i class="fa-brands fa-whatsapp"></i></a>`;
+  html += `<a href="#/contact" title="Contact"><i class="fa-solid fa-envelope"></i></a>`;
+  el.innerHTML = html;
+}
+
+/* =====================================================================
+   ROUTER
+   ===================================================================== */
+function parseRoute() {
+  const h = location.hash || "#/";
+  const parts = h.replace(/^#\/?/, "").split("/");
+  return { base: parts[0] || "", param: parts[1] || "" };
+}
+
+function setActiveNav() {
+  const { base, param } = parseRoute();
+  $$("#navLinks a").forEach(a => a.classList.remove("active"));
+  let key = base === "" ? "home" : base;
+  if (base === "cat") key = `cat:${param}`;
+  const link = $(`#navLinks a[data-route="${key}"]`);
+  if (link) link.classList.add("active");
+}
+
+function renderCurrent() {
+  const { base, param } = parseRoute();
+  const app = $("#app");
+  if (!app) return;
+  if (!CONFIGURED) return;
+  setActiveNav();
+
+  // Preserve focused input across re-renders
+  const active = document.activeElement;
+  if (active && active.id && (active.tagName === "INPUT" || active.tagName === "TEXTAREA" || active.tagName === "SELECT")) {
+    state._pendingFocus = {
+      id: active.id,
+      selStart: (typeof active.selectionStart === "number") ? active.selectionStart : null
+    };
+  }
+
+  if (!state.ready) {
+    app.innerHTML = `<div class="loading"><div class="spinner"></div><span>Loading PRIME TIPS…</span></div>`;
+    afterRender();
+    return;
+  }
+
+  switch (base) {
+    case "": app.innerHTML = viewHome(); break;
+    case "cat": app.innerHTML = viewCategory(param); break;
+    case "results": app.innerHTML = viewResults(); break;
+    case "acca": app.innerHTML = viewAccas(); break;
+    case "login": app.innerHTML = viewAuth("login"); break;
+    case "register": app.innerHTML = viewAuth("register"); break;
+    case "dashboard": app.innerHTML = viewDashboard(); break;
+    case "admin": app.innerHTML = viewAdmin(); break;
+    case "about": app.innerHTML = viewAbout(); break;
+    case "contact": app.innerHTML = viewContact(); break;
+    case "privacy": app.innerHTML = viewPrivacy(); break;
+    case "terms": app.innerHTML = viewTerms(); break;
+    case "responsible": app.innerHTML = viewResponsible(); break;
+    default: app.innerHTML = viewHome();
+  }
+  afterRender();
+}
+
+window.addEventListener("hashchange", () => {
+  state.route = location.hash || "#/";
+  state.filters = { date: "", search: "", league: "", type: "", odds: "" };
+  state._pendingFocus = null;
+  window.scrollTo({ top: 0, behavior: "smooth" });
+  renderCurrent();
+});
+
+/* =====================================================================
+   VIEW HELPERS
+   ===================================================================== */
+function sectionHead(title, icon, sub = "", more = "") {
+  return `<div class="section-head">
+    <div>
+      <div class="section-title"><i class="fa-solid ${icon}"></i> ${esc(title)}</div>
+      ${sub ? `<div class="section-sub">${esc(sub)}</div>` : ""}
+    </div>
+    ${more ? `<a href="${more.href}" class="link-more">${esc(more.text)} <i class="fa-solid fa-arrow-right"></i></a>` : ""}
+  </div>`;
+}
+
+function isPublished(p) {
+  if (p.published === false) return false;
+  const pa = toDate(p.publishAt);
+  if (pa && pa > new Date()) return false;
+  return true;
+}
+
+function statusTag(status) {
+  const s = (status || "pending").toLowerCase();
+  const map = { won: "tag-won", lost: "tag-lost", void: "tag-void", pending: "tag-pending" };
+  const label = s.charAt(0).toUpperCase() + s.slice(1);
+  return `<span class="tag ${map[s] || "tag-pending"}">${label}</span>`;
+}
+
+function matchCard(p) {
+  const kickoff = toDate(p.kickoff);
+  const status = (p.status || "pending").toLowerCase();
+  const vip = !!p.vip;
+  const homeLogo = p.homeLogo
+    ? `<img src="${esc(p.homeLogo)}" alt="" onerror="this.style.display='none';this.parentNode.textContent='${esc(initials(p.homeTeam))}'">`
+    : esc(initials(p.homeTeam));
+  const awayLogo = p.awayLogo
+    ? `<img src="${esc(p.awayLogo)}" alt="" onerror="this.style.display='none';this.parentNode.textContent='${esc(initials(p.awayTeam))}'">`
+    : esc(initials(p.awayTeam));
+
+  let scoreHtml = "";
+  if (p.homeScore !== null && p.homeScore !== undefined && p.awayScore !== null && p.awayScore !== undefined) {
+    scoreHtml = `<span class="mc-score">${esc(p.homeScore)} <span>–</span> ${esc(p.awayScore)}</span>`;
+  }
+
+  return `<article class="match-card">
+    <div class="mc-top">
+      <span class="league"><i class="fa-solid fa-trophy"></i> ${esc(p.league || "Unknown League")}${p.country ? ` · ${esc(p.country)}` : ""}</span>
+      <span class="mc-date"><i class="fa-regular fa-calendar"></i> ${esc(fmtDate(kickoff))} ${esc(fmtTime(kickoff))}</span>
+    </div>
+    <div class="mc-body">
+      <div class="mc-teams">
+        <div class="mc-team">
+          <div class="logo">${homeLogo}</div>
+          <div class="name">${esc(p.homeTeam || "Home")}</div>
+        </div>
+        <div class="mc-vs">VS</div>
+        <div class="mc-team">
+          <div class="logo">${awayLogo}</div>
+          <div class="name">${esc(p.awayTeam || "Away")}</div>
+        </div>
+      </div>
+      <div class="mc-pred">
+        <div>
+          <div class="p-label">Prediction</div>
+          <div class="p-value">${esc(p.prediction || "—")}</div>
+        </div>
+        <div class="mc-odds">
+          <div class="o-val">${esc(p.odds ?? "—")}</div>
+          <div class="o-label">Odds</div>
+        </div>
+      </div>
+    </div>
+    <div class="mc-foot">
+      <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
+        <span class="tag ${vip ? "tag-vip" : "tag-free"}">${vip ? '<i class="fa-solid fa-crown"></i> VIP' : '<i class="fa-solid fa-gift"></i> FREE'}</span>
+        ${statusTag(status)}
+        ${p.confidence ? `<span class="tag tag-conf"><i class="fa-solid fa-gauge-high"></i> ${esc(p.confidence)}%</span>` : ""}
+      </div>
+      <div style="display:flex;gap:8px;align-items:center">
+        ${scoreHtml}
+        <button class="icon-btn" data-action="open-match" data-id="${esc(p.id)}" title="Match analysis"><i class="fa-solid fa-chart-simple"></i></button>
+      </div>
+    </div>
+  </article>`;
+}
+
+function emptyState(title, text, icon = "fa-inbox") {
+  return `<div class="empty"><i class="fa-solid ${icon}"></i><h3>${esc(title)}</h3><p>${esc(text)}</p></div>`;
+}
+
+function computeStats(list) {
+  const settled = list.filter(p => ["won", "lost", "void"].includes((p.status || "").toLowerCase()));
+  const won = settled.filter(p => p.status === "won").length;
+  const lost = settled.filter(p => p.status === "lost").length;
+  const voided = settled.filter(p => p.status === "void").length;
+  const pending = list.filter(p => (p.status || "pending").toLowerCase() === "pending").length;
+  const decided = won + lost;
+  const winPct = decided > 0 ? Math.round((won / decided) * 100) : 0;
+  return { total: list.length, won, lost, void: voided, pending, winPct };
+}
+
+/* =====================================================================
+   HOME VIEW
+   ===================================================================== */
+function viewHome() {
+  const all = state.predictions.filter(isPublished);
+  const today = todayISO();
+  const s = state.settings || {};
+
+  const todays = all.filter(p => {
+    const k = toDate(p.kickoff);
+    return k && isSameDay(k, today);
+  });
+  const todaysFree = todays.filter(p => !p.vip);
+  const todaysVip = todays.filter(p => p.vip);
+  const bankers = all.filter(p => (p.categories || []).includes("banker"));
+  const topPicks = all.filter(p => (p.confidence || 0) >= 80).slice(0, 6);
+  const accas = state.accumulators.filter(a => isPublished(a) && (a.vip ? state.isVip || state.isAdmin : true));
+  const highOdds = all.filter(p => (Number(p.odds) || 0) >= 3).slice(0, 6);
+  const recent = all.filter(p => ["won", "lost", "void"].includes((p.status || "").toLowerCase()))
+    .sort((a, b) => (toDate(b.kickoff) || 0) - (toDate(a.kickoff) || 0)).slice(0, 6);
+
+  const stats = computeStats(all);
+
+  const statsHtml = `<div class="stats-grid">
+    <div class="stat-card"><div class="stat-value">${stats.total}</div><div class="stat-label">Total Tips</div></div>
+    <div class="stat-card won"><div class="stat-value">${stats.won}</div><div class="stat-label">Won</div></div>
+    <div class="stat-card lost"><div class="stat-value">${stats.lost}</div><div class="stat-label">Lost</div></div>
+    <div class="stat-card void"><div class="stat-value">${stats.void}</div><div class="stat-label">Void</div></div>
+    <div class="stat-card pending"><div class="stat-value">${stats.pending}</div><div class="stat-label">Pending</div></div>
+    <div class="stat-card won"><div class="stat-value">${stats.winPct}%</div><div class="stat-label">Win Rate</div></div>
+  </div>`;
+
+  const announce = s.announcement ? `<div class="announce"><i class="fa-solid fa-bullhorn"></i><div><b>Announcement:</b> ${esc(s.announcement)}</div></div>` : "";
+
+  const hero = `<section class="hero">
+    <div class="hero-inner">
+      <h1>Premium <span class="g">Football Predictions</span><br>that actually deliver.</h1>
+      <p>Daily free tips, banker of the day, accumulators and VIP selections with transparent track record.</p>
+      <div class="hero-actions">
+        <a href="#/cat/free" class="btn btn-primary"><i class="fa-solid fa-gift"></i> View Free Tips</a>
+        <a href="#/cat/vip" class="btn btn-ghost"><i class="fa-solid fa-crown" style="color:#fcd34d"></i> Upgrade to VIP</a>
+      </div>
+      <div class="hero-badges">
+        <span class="badge-pill"><i class="fa-solid fa-circle-check"></i> Updated daily</span>
+        <span class="badge-pill"><i class="fa-solid fa-chart-line"></i> ${stats.winPct}% win rate</span>
+        <span class="badge-pill"><i class="fa-solid fa-shield-halved"></i> Transparent results</span>
+      </div>
+    </div>
+  </section>`;
+
+  const freeSection = `<section class="section">
+    ${sectionHead("Today's Free Predictions", "fa-gift", fmtDate(new Date(), { weekday: "long", day: "numeric", month: "long" }), { href: "#/cat/free", text: "All free tips" })}
+    ${todaysFree.length
+      ? `<div class="match-grid">${todaysFree.slice(0, 6).map(matchCard).join("")}</div>`
+      : emptyState("No free tips today", "Check back shortly — new tips are published daily.", "fa-gift")}
+  </section>`;
+
+  const bankerSection = `<section class="section">
+    ${sectionHead("Banker of the Day", "fa-star", "Our highest-confidence selection", { href: "#/cat/banker", text: "More bankers" })}
+    ${bankers.length
+      ? `<div class="match-grid">${bankers.slice(0, 3).map(matchCard).join("")}</div>`
+      : emptyState("No banker published", "The banker will be posted soon.", "fa-star")}
+  </section>`;
+
+  const vipSection = (state.isVip || state.isAdmin)
+    ? `<section class="section">
+        ${sectionHead("VIP Predictions", "fa-crown", "Premium selections for members", { href: "#/cat/vip", text: "All VIP tips" })}
+        ${todaysVip.length
+          ? `<div class="match-grid">${todaysVip.slice(0, 6).map(matchCard).join("")}</div>`
+          : emptyState("No VIP tips today", "New VIP selections will appear here.", "fa-crown")}
+      </section>`
+    : `<section class="section">
+        ${sectionHead("VIP Predictions", "fa-crown", "Premium selections for members")}
+        <div class="locked">
+          <i class="fa-solid fa-lock lock"></i>
+          <h3>VIP Tips are for members</h3>
+          <p>Unlock today's premium picks, high-confidence bankers, detailed analysis and premium accumulators.</p>
+          <a href="#/cat/vip" class="btn btn-primary"><i class="fa-solid fa-crown"></i> View VIP Packages</a>
+        </div>
+      </section>`;
+
+  const topSection = `<section class="section">
+    ${sectionHead("Top Selections", "fa-fire", "Highest confidence picks", { href: "#/cat/free", text: "See all" })}
+    ${topPicks.length
+      ? `<div class="match-grid">${topPicks.map(matchCard).join("")}</div>`
+      : emptyState("No top selections yet", "Selections with 80%+ confidence will show here.", "fa-fire")}
+  </section>`;
+
+  const accaSection = `<section class="section">
+    ${sectionHead("Daily Accumulators", "fa-layer-group", "Curated multi-bets", { href: "#/acca", text: "All accumulators" })}
+    ${accas.length
+      ? `<div class="match-grid">${accas.slice(0, 3).map(accaCard).join("")}</div>`
+      : emptyState("No accumulators published", "Daily accumulators will appear here.", "fa-layer-group")}
+  </section>`;
+
+  const highOddsSection = `<section class="section">
+    ${sectionHead("High-Odds Predictions", "fa-rocket", "Bigger risk, bigger rewards", { href: "#/cat/odds5", text: "More high odds" })}
+    ${highOdds.length
+      ? `<div class="match-grid">${highOdds.map(matchCard).join("")}</div>`
+      : emptyState("No high-odds picks", "Selections with 3.00+ odds will appear here.", "fa-rocket")}
+  </section>`;
+
+  const recentSection = `<section class="section">
+    ${sectionHead("Recent Results", "fa-chart-line", "Latest settled tips", { href: "#/results", text: "Full results" })}
+    ${recent.length
+      ? `<div class="match-grid">${recent.map(matchCard).join("")}</div>`
+      : emptyState("No results yet", "Settled predictions will appear here.", "fa-chart-line")}
+  </section>`;
+
+  const ctaSection = `<section class="section">
+    <div class="hero" style="background:linear-gradient(135deg,#0a1424,#0a1a14);">
+      <div class="hero-inner">
+        <h1 style="font-size:24px">Join the <span class="g">PRIME TIPS</span> community</h1>
+        <p>Get instant tips, results and updates on Telegram and WhatsApp.</p>
+        <div class="hero-actions">
+          ${s.telegram ? `<a href="${esc(s.telegram)}" target="_blank" rel="noopener" class="btn btn-primary"><i class="fa-brands fa-telegram"></i> Telegram Channel</a>` : ""}
+          ${s.whatsapp ? `<a href="https://wa.me/${esc(String(s.whatsapp).replace(/\D/g, ""))}" target="_blank" rel="noopener" class="btn btn-ghost"><i class="fa-brands fa-whatsapp"></i> WhatsApp Us</a>` : ""}
+        </div>
+      </div>
+    </div>
+  </section>`;
+
+  const packagesSection = `<section class="section">
+    ${sectionHead("VIP Membership", "fa-crown", "Choose a plan and unlock everything")}
+    ${renderPackages()}
+  </section>`;
+
+  return `${hero}${announce}${statsHtml}
+    <div style="height:26px"></div>
+    ${freeSection}${bankerSection}${vipSection}${topSection}${accaSection}${highOddsSection}${recentSection}${packagesSection}${ctaSection}`;
+}
+
+/* =====================================================================
+   ACCUMULATOR CARD
+   ===================================================================== */
+function accaCard(a) {
+  const vip = !!a.vip;
+  const status = (a.status || "pending").toLowerCase();
+  return `<article class="match-card">
+    <div class="mc-top">
+      <span class="league"><i class="fa-solid fa-layer-group"></i> ${esc(a.title || "Accumulator")}</span>
+      <span class="mc-date">${esc(a.selections ? a.selections.length : 0)} legs</span>
+    </div>
+    <div class="mc-body">
+      <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:12px">
+        ${(a.selections || []).map(sel => `
+          <div style="display:flex;justify-content:space-between;gap:10px;font-size:12.5px;background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:8px 10px">
+            <span style="color:var(--muted)">${esc(sel.match || "")}</span>
+            <span style="font-weight:700">${esc(sel.prediction || "")} <span style="color:var(--green)">@${esc(sel.odds || "")}</span></span>
+          </div>
+        `).join("")}
+      </div>
+      <div class="mc-pred">
+        <div>
+          <div class="p-label">Total Odds</div>
+          <div class="p-value" style="font-size:20px">${esc(a.totalOdds || "—")}</div>
+        </div>
+        <div class="mc-odds">
+          <div class="o-val" style="font-size:13px;color:var(--muted)">${esc(a.createdAt ? fmtDate(toDate(a.createdAt)) : "")}</div>
+        </div>
+      </div>
+    </div>
+    <div class="mc-foot">
+      <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
+        <span class="tag ${vip ? "tag-vip" : "tag-free"}">${vip ? "VIP" : "FREE"}</span>
+        ${statusTag(status)}
+      </div>
+      <button class="icon-btn" data-action="open-acca" data-id="${esc(a.id)}" title="View accumulator"><i class="fa-solid fa-eye"></i></button>
+    </div>
+  </article>`;
+}
+
+/* =====================================================================
+   VIP PACKAGES
+   ===================================================================== */
+function renderPackages() {
+  const s = state.settings || {};
+  const pkgs = Array.isArray(s.packages) && s.packages.length
+    ? s.packages
+    : [
+        { name: "Weekly", price: 300, days: 7 },
+        { name: "Monthly", price: 1000, days: 30 },
+        { name: "Quarterly", price: 2500, days: 90 }
+      ];
+  const featuredIdx = pkgs.length > 1 ? 1 : 0;
+  return `<div class="packages">
+    ${pkgs.map((p, i) => `
+      <div class="package ${i === featuredIdx ? "featured" : ""}">
+        <div class="pkg-name">${esc(p.name)}</div>
+        <div class="pkg-price">KES ${esc(p.price)} <small>/ ${esc(p.days)} days</small></div>
+        <div class="pkg-dur">Full VIP access for ${esc(p.days)} days</div>
+        <ul>
+          <li><i class="fa-solid fa-check"></i> All VIP predictions</li>
+          <li><i class="fa-solid fa-check"></i> Premium accumulators</li>
+          <li><i class="fa-solid fa-check"></i> Detailed match analysis</li>
+          <li><i class="fa-solid fa-check"></i> VIP results history</li>
+          <li><i class="fa-solid fa-check"></i> Telegram VIP channel</li>
+        </ul>
+        <button class="btn btn-primary btn-block" data-action="subscribe" data-pkg="${esc(p.name)}" data-price="${esc(p.price)}" data-days="${esc(p.days)}">
+          <i class="fa-solid fa-crown"></i> Get ${esc(p.name)}
+        </button>
+      </div>
+    `).join("")}
+  </div>
+  <p style="color:var(--muted);font-size:12.5px;margin-top:14px;text-align:center">
+    Payments are confirmed manually by our team. After paying, send your payment code to us on WhatsApp or Telegram.
+  </p>`;
+}
+
+/* =====================================================================
+   CATEGORY VIEW
+   ===================================================================== */
+function viewCategory(key) {
+  const meta = CATEGORIES[key];
+  if (!meta) return emptyState("Category not found", "This prediction category does not exist.", "fa-circle-question");
+
+  let list = state.predictions.filter(isPublished);
+
+  if (key === "free") {
+    list = list.filter(p => !p.vip);
+  } else if (key === "vip") {
+    if (!(state.isVip || state.isAdmin)) {
+      return `<section class="section">
+        ${sectionHead("VIP Tips", "fa-crown", "Premium selections for members")}
+        <div class="vip-hero">
+          <h2><i class="fa-solid fa-crown"></i> Unlock VIP Tips</h2>
+          <p>Get access to all premium predictions, high-confidence bankers, premium accumulators and detailed analysis.</p>
+        </div>
+        ${renderPackages()}
+        <div style="height:26px"></div>
+        ${sectionHead("VIP Results History", "fa-chart-line", "See our settled VIP picks")}
+        ${(() => {
+          const hist = state.predictions.filter(p => p.vip && ["won", "lost", "void"].includes((p.status || "").toLowerCase())).slice(0, 6);
+          return hist.length ? `<div class="match-grid">${hist.map(matchCard).join("")}</div>`
+            : emptyState("No VIP results yet", "Settled VIP tips will appear here.", "fa-chart-line");
+        })()}
+      </section>`;
+    }
+    list = list.filter(p => p.vip);
+  } else {
+    list = list.filter(p => (p.categories || []).includes(key));
+  }
+
+  const f = state.filters;
+  const leagues = [...new Set(list.map(p => p.league).filter(Boolean))].sort();
+  const types = [...new Set(list.map(p => p.prediction).filter(Boolean))].sort();
+
+  list = list.filter(p => {
+    const k = toDate(p.kickoff);
+    if (f.date && !isSameDay(k, f.date)) return false;
+    if (f.league && p.league !== f.league) return false;
+    if (f.type && p.prediction !== f.type) return false;
+    if (f.odds && (Number(p.odds) || 0) < Number(f.odds)) return false;
+    if (f.search) {
+      const s = f.search.toLowerCase();
+      if (!`${p.homeTeam} ${p.awayTeam} ${p.league}`.toLowerCase().includes(s)) return false;
+    }
+    return true;
+  });
+
+  list.sort((a, b) => (toDate(a.kickoff) || 0) - (toDate(b.kickoff) || 0));
+
+  const chips = Object.keys(CATEGORIES).map(k =>
+    `<a href="#/cat/${k}" class="chip ${k === key ? "active" : ""}">${esc(CATEGORIES[k].name)}</a>`
+  ).join("");
+
+  const filterBar = `<div class="filter-bar">
+    <div class="f-group f-search">
+      <label>Search</label>
+      <input type="text" id="fSearch" placeholder="Team or league…" value="${esc(f.search)}">
+    </div>
+    <div class="f-group">
+      <label>Date</label>
+      <input type="date" id="fDate" value="${esc(f.date)}">
+    </div>
+    <div class="f-group">
+      <label>League</label>
+      <select id="fLeague"><option value="">All leagues</option>${leagues.map(l => `<option value="${esc(l)}" ${f.league === l ? "selected" : ""}>${esc(l)}</option>`).join("")}</select>
+    </div>
+    <div class="f-group">
+      <label>Prediction</label>
+      <select id="fType"><option value="">All types</option>${types.map(t => `<option value="${esc(t)}" ${f.type === t ? "selected" : ""}>${esc(t)}</option>`).join("")}</select>
+    </div>
+    <div class="f-group" style="max-width:120px">
+      <label>Min Odds</label>
+      <input type="number" id="fOdds" step="0.1" min="0" placeholder="1.5" value="${esc(f.odds)}">
+    </div>
+  </div>`;
+
+  return `<section class="section">
+    ${sectionHead(meta.name, meta.icon, `${list.length} prediction${list.length === 1 ? "" : "s"} found`)}
+    <div class="chip-row">${chips}</div>
+    ${filterBar}
+    ${list.length
+      ? `<div class="match-grid">${list.map(matchCard).join("")}</div>`
+      : emptyState("No predictions found", "Try adjusting your filters or check back later.", "fa-magnifying-glass")}
+  </section>`;
+}
+
+/* =====================================================================
+   RESULTS VIEW
+   ===================================================================== */
+function viewResults() {
+  const all = state.predictions.filter(isPublished);
+  const settled = all.filter(p => ["won", "lost", "void"].includes((p.status || "").toLowerCase()))
+    .sort((a, b) => (toDate(b.kickoff) || 0) - (toDate(a.kickoff) || 0));
+
+  const stats = computeStats(all);
+
+  const now = new Date();
+  const startOfDay = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const startOfWeek = new Date(startOfDay); startOfWeek.setDate(startOfWeek.getDate() - startOfWeek.getDay());
+  const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);
+
+  const inRange = (p, from) => { const d = toDate(p.kickoff); return d && d >= from; };
+  const dStats = computeStats(settled.filter(p => inRange(p, startOfDay)));
+  const wStats = computeStats(settled.filter(p => inRange(p, startOfWeek)));
+  const mStats = computeStats(settled.filter(p => inRange(p, startOfMonth)));
+
+  const statCards = `
+    <div class="stats-grid" style="margin-bottom:18px">
+      <div class="stat-card"><div class="stat-value">${stats.total}</div><div class="stat-label">Total Tips</div></div>
+      <div class="stat-card won"><div class="stat-value">${stats.won}</div><div class="stat-label">Won</div></div>
+      <div class="stat-card lost"><div class="stat-value">${stats.lost}</div><div class="stat-label">Lost</div></div>
+      <div class="stat-card void"><div class="stat-value">${stats.void}</div><div class="stat-label">Void</div></div>
+      <div class="stat-card pending"><div class="stat-value">${stats.pending}</div><div class="stat-label">Pending</div></div>
+      <div class="stat-card won"><div class="stat-value">${stats.winPct}%</div><div class="stat-label">Win Rate</div></div>
+    </div>
+    <div class="stats-grid" style="margin-bottom:18px">
+      <div class="stat-card"><div class="stat-value">${dStats.winPct}%</div><div class="stat-label">Today</div></div>
+      <div class="stat-card"><div class="stat-value">${wStats.winPct}%</div><div class="stat-label">This Week</div></div>
+      <div class="stat-card"><div class="stat-value">${mStats.winPct}%</div><div class="stat-label">This Month</div></div>
+    </div>`;
+
+  const chart = `<div class="chart-card">
+    <h3><i class="fa-solid fa-chart-pie"></i> All-Time Performance</h3>
+    <div class="chart-box"><canvas id="perfChart"></canvas></div>
+  </div>`;
+
+  return `<section class="section">
+    ${sectionHead("Results & Performance", "fa-chart-line", "Transparent track record — updated in real time")}
+    ${statCards}
+    ${chart}
+    ${sectionHead("Settled Predictions", "fa-list-check", `${settled.length} settled`) }
+    ${settled.length
+      ? `<div class="match-grid">${settled.slice(0, 40).map(matchCard).join("")}</div>`
+      : emptyState("No settled results yet", "Results will appear here once predictions are settled.", "fa-chart-line")}
+  </section>`;
+}
+
+/* =====================================================================
+   ACCUMULATORS VIEW
+   ===================================================================== */
+function viewAccas() {
+  const list = state.accumulators.filter(a => isPublished(a) && (a.vip ? (state.isVip || state.isAdmin) : true))
+    .sort((a, b) => (toDate(b.createdAt) || 0) - (toDate(a.createdAt) || 0));
+  return `<section class="section">
+    ${sectionHead("Accumulators", "fa-layer-group", "Curated multi-bets")}
+    ${list.length
+      ? `<div class="match-grid">${list.map(accaCard).join("")}</div>`
+      : emptyState("No accumulators yet", "Accumulators will appear here once published.", "fa-layer-group")}
+  </section>`;
+}
+
+/* =====================================================================
+   AUTH VIEW
+   ===================================================================== */
+function viewAuth(mode) {
+  const isLogin = mode === "login";
+  return `<div class="auth-wrap">
+    <div class="auth-card">
+      <h2>${isLogin ? "Welcome Back" : "Join PRIME TIPS"}</h2>
+      <p class="sub">${isLogin ? "Login to access your dashboard and VIP tips" : "Create a free account to track results and access tips"}</p>
+      <div class="auth-tabs">
+        <button class="auth-tab ${isLogin ? "active" : ""}" data-action="auth-tab" data-mode="login">Login</button>
+        <button class="auth-tab ${!isLogin ? "active" : ""}" data-action="auth-tab" data-mode="register">Register</button>
+      </div>
+      <form id="authForm" style="display:flex;flex-direction:column;gap:14px">
+        ${!isLogin ? `<div class="field"><label>Full Name</label><input type="text" id="authName" placeholder="John Doe" required></div>` : ""}
+        <div class="field"><label>Email</label><input type="email" id="authEmail" placeholder="you@email.com" required></div>
+        <div class="field"><label>Password</label><input type="password" id="authPass" placeholder="••••••••" minlength="6" required></div>
+        <button type="submit" class="btn btn-primary btn-block" id="authSubmit">
+          ${isLogin ? '<i class="fa-solid fa-right-to-bracket"></i> Login' : '<i class="fa-solid fa-user-plus"></i> Create Account'}
+        </button>
+      </form>
+      ${isLogin ? `<div class="auth-alt"><a href="#" data-action="forgot-pass">Forgot password?</a></div>` : ""}
+      <div class="auth-alt">
+        ${isLogin ? `New here? <a href="#/register">Create an account</a>` : `Already have an account? <a href="#/login">Login</a>`}
+      </div>
+    </div>
+  </div>`;
+}
+
+/* =====================================================================
+   DASHBOARD VIEW
+   ===================================================================== */
+function viewDashboard() {
+  if (!state.user) return viewAuth("login");
+  const u = state.user;
+  const ud = state.userDoc || {};
+  const vipUntil = toDate(ud.vipUntil);
+  const isVip = state.isVip;
+  return `<section class="section">
+    ${sectionHead("My Dashboard", "fa-user", "Manage your account and membership")}
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px">
+      <div class="chart-card">
+        <h3><i class="fa-solid fa-id-card"></i> Profile</h3>
+        <div style="display:flex;align-items:center;gap:14px;margin-bottom:16px">
+          <span class="avatar" style="width:54px;height:54px;font-size:20px">${esc(initials(u.displayName || u.email))}</span>
+          <div>
+            <div style="font-weight:800;font-size:16px">${esc(u.displayName || "User")}</div>
+            <div style="color:var(--muted);font-size:13px">${esc(u.email)}</div>
+          </div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:10px">
+          <div class="check-row"><i class="fa-solid fa-envelope" style="color:var(--green)"></i> ${esc(u.email)}</div>
+          <div class="check-row"><i class="fa-solid fa-calendar" style="color:var(--green)"></i> Member since ${esc(ud.createdAt ? fmtDate(toDate(ud.createdAt)) : "—")}</div>
+          ${state.isAdmin ? `<div class="check-row"><i class="fa-solid fa-shield-halved" style="color:var(--green)"></i> Administrator</div>` : ""}
+        </div>
+      </div>
+      <div class="chart-card">
+        <h3><i class="fa-solid fa-crown"></i> Membership</h3>
+        ${isVip
+          ? `<div style="display:flex;align-items:center;gap:12px;margin-bottom:14px">
+              <span class="tag tag-vip" style="font-size:12px;padding:7px 12px"><i class="fa-solid fa-crown"></i> VIP ACTIVE</span>
+            </div>
+            <p style="color:var(--muted);font-size:13.5px;margin-bottom:14px">Your VIP membership is active until <b style="color:var(--green)">${esc(fmtDate(vipUntil, { day: "2-digit", month: "long", year: "numeric" }))}</b>.</p>
+            <a href="#/cat/vip" class="btn btn-primary btn-block"><i class="fa-solid fa-crown"></i> Access VIP Tips</a>`
+          : `<p style="color:var(--muted);font-size:13.5px;margin-bottom:14px">You are on the <b>Free</b> plan. Upgrade to VIP to unlock premium predictions.</p>
+            <a href="#/cat/vip" class="btn btn-primary btn-block"><i class="fa-solid fa-crown"></i> Upgrade to VIP</a>`}
+      </div>
+      <div class="chart-card">
+        <h3><i class="fa-solid fa-gear"></i> Account Settings</h3>
+        <div style="display:flex;flex-direction:column;gap:10px">
+          <button class="btn btn-ghost btn-block" data-action="change-name"><i class="fa-solid fa-pen"></i> Change display name</button>
+          <button class="btn btn-ghost btn-block" data-action="forgot-pass"><i class="fa-solid fa-key"></i> Reset password</button>
+          <button class="btn btn-danger btn-block" data-action="logout"><i class="fa-solid fa-right-from-bracket"></i> Logout</button>
+        </div>
+      </div>
+    </div>
+  </section>`;
+}
+
+/* =====================================================================
+   STATIC PAGES
+   ===================================================================== */
+function viewAbout() {
+  return `<section class="section">
+    ${sectionHead("About PRIME TIPS", "fa-circle-info")}
+    <div class="chart-card" style="max-width:820px">
+      <p style="color:var(--muted);font-size:14px;line-height:1.8;margin-bottom:14px">
+        <b style="color:var(--text)">PRIME TIPS</b> is a premium football predictions platform built for punters who value clarity, transparency and consistency.
+      </p>
+      <p style="color:var(--muted);font-size:14px;line-height:1.8;margin-bottom:14px">
+        We publish daily free tips, a banker of the day, curated accumulators and high-odds selections — alongside a full, permanently visible results history. Our win-rate is calculated strictly from settled won and lost selections; we never fabricate statistics.
+      </p>
+      <p style="color:var(--muted);font-size:14px;line-height:1.8">
+        VIP members unlock premium predictions, detailed match analysis and exclusive accumulators. All data is managed by our team and updates in real time.
+      </p>
+    </div>
+  </section>`;
+}
+
+function viewContact() {
+  const s = state.settings || {};
+  return `<section class="section">
+    ${sectionHead("Contact Us", "fa-envelope")}
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;max-width:820px">
+      ${s.telegram ? `<a href="${esc(s.telegram)}" target="_blank" rel="noopener" class="chart-card" style="text-decoration:none">
+        <h3 style="color:var(--green)"><i class="fa-brands fa-telegram"></i> Telegram</h3>
+        <p style="color:var(--muted);font-size:13.5px">Join our Telegram channel for instant tips and updates.</p>
+      </a>` : ""}
+      ${s.whatsapp ? `<a href="https://wa.me/${esc(String(s.whatsapp).replace(/\D/g, ""))}" target="_blank" rel="noopener" class="chart-card" style="text-decoration:none">
+        <h3 style="color:var(--green)"><i class="fa-brands fa-whatsapp"></i> WhatsApp</h3>
+        <p style="color:var(--muted);font-size:13.5px">Chat with our team for support and VIP payments.</p>
+      </a>` : ""}
+      <div class="chart-card">
+        <h3 style="color:var(--green)"><i class="fa-solid fa-envelope"></i> Email</h3>
+        <p style="color:var(--muted);font-size:13.5px">support@primetips.example</p>
+      </div>
+    </div>
+  </section>`;
+}
+
+function viewPrivacy() {
+  return `<section class="section">
+    ${sectionHead("Privacy Policy", "fa-lock")}
+    <div class="chart-card" style="max-width:820px">
+      <p style="color:var(--muted);font-size:13.5px;line-height:1.8;margin-bottom:12px">PRIME TIPS respects your privacy. We collect only the information needed to operate your account: your email address and display name.</p>
+      <p style="color:var(--muted);font-size:13.5px;line-height:1.8;margin-bottom:12px">Authentication is handled by Firebase Authentication. Your password is never stored or visible to us.</p>
+      <p style="color:var(--muted);font-size:13.5px;line-height:1.8;margin-bottom:12px">We do not sell your data to third parties. Contact details you provide for VIP payments are used solely to confirm your membership.</p>
+      <p style="color:var(--muted);font-size:13.5px;line-height:1.8">You may request deletion of your account at any time by contacting us.</p>
+    </div>
+  </section>`;
+}
+
+function viewTerms() {
+  return `<section class="section">
+    ${sectionHead("Terms & Conditions", "fa-file-contract")}
+    <div class="chart-card" style="max-width:820px">
+      <p style="color:var(--muted);font-size:13.5px;line-height:1.8;margin-bottom:12px">PRIME TIPS provides football predictions for informational and entertainment purposes only. Predictions are opinions, not guarantees of outcome.</p>
+      <p style="color:var(--muted);font-size:13.5px;line-height:1.8;margin-bottom:12px">You must be 18 years or older to use this website and to place any bets.</p>
+      <p style="color:var(--muted);font-size:13.5px;line-height:1.8;margin-bottom:12px">VIP memberships are non-transferable. Payments are confirmed manually; access is granted once payment is verified.</p>
+      <p style="color:var(--muted);font-size:13.5px;line-height:1.8;margin-bottom:12px">We are not responsible for any financial losses incurred from following our predictions. Always bet responsibly and within your means.</p>
+      <p style="color:var(--muted);font-size:13.5px;line-height:1.8">We reserve the right to update these terms at any time.</p>
+    </div>
+  </section>`;
+}
+
+function viewResponsible() {
+  return `<section class="section">
+    ${sectionHead("Responsible Betting", "fa-shield-heart")}
+    <div class="chart-card" style="max-width:820px">
+      <p style="color:var(--muted);font-size:13.5px;line-height:1.8;margin-bottom:12px"><b style="color:var(--text)">Betting should be fun, not a source of income.</b> Please keep the following in mind:</p>
+      <ul style="color:var(--muted);font-size:13.5px;line-height:1.9;padding-left:20px;margin-bottom:12px">
+        <li>Only bet what you can afford to lose.</li>
+        <li>Set a budget and stick to it.</li>
+        <li>Never chase losses.</li>
+        <li>Take regular breaks.</li>
+        <li>Do not bet under the influence of alcohol or stress.</li>
+        <li>Seek help if betting stops being fun.</li>
+      </ul>
+      <p style="color:var(--muted);font-size:13.5px;line-height:1.8">You must be 18+ to gamble. If you feel you have a problem, contact a local support service.</p>
+    </div>
+  </section>`;
+}
+
+/* =====================================================================
+   ADMIN VIEW
+   ===================================================================== */
+function viewAdmin() {
+  if (!state.user || !state.isAdmin) {
+    return `<div class="auth-wrap"><div class="auth-card">
+      <h2><i class="fa-solid fa-shield-halved" style="color:var(--yellow)"></i> Admin Access Required</h2>
+      <p class="sub">This area is restricted to administrators.</p>
+      ${state.user ? `<p class="sub">Your account does not have admin privileges.</p>` : `<a href="#/login" class="btn btn-primary btn-block">Login</a>`}
+    </div></div>`;
+  }
+
+  const tabs = `
+    <div class="admin-tabs">
+      <button class="admin-tab ${state.adminTab === "predictions" ? "active" : ""}" data-action="admin-tab" data-tab="predictions"><i class="fa-solid fa-futbol"></i> Predictions</button>
+      <button class="admin-tab ${state.adminTab === "accumulators" ? "active" : ""}" data-action="admin-tab" data-tab="accumulators"><i class="fa-solid fa-layer-group"></i> Accumulators</button>
+      <button class="admin-tab ${state.adminTab === "users" ? "active" : ""}" data-action="admin-tab" data-tab="users"><i class="fa-solid fa-users"></i> Users</button>
+      <button class="admin-tab ${state.adminTab === "settings" ? "active" : ""}" data-action="admin-tab" data-tab="settings"><i class="fa-solid fa-gear"></i> Settings</button>
+    </div>`;
+
+  let content = "";
+  if (state.adminTab === "predictions") content = adminPredictions();
+  else if (state.adminTab === "accumulators") content = adminAccumulators();
+  else if (state.adminTab === "users") content = adminUsers();
+  else content = adminSettings();
+
+  return `<section class="section">
+    ${sectionHead("Admin Dashboard", "fa-shield-halved", "Manage predictions, results and website content")}
+    ${tabs}
+    ${content}
+  </section>`;
+}
+
+function adminPredictions() {
+  const list = [...state.predictions].sort((a, b) => (toDate(b.kickoff) || 0) - (toDate(a.kickoff) || 0));
+  const stats = computeStats(list);
+  return `
+    <div class="admin-stats">
+      <div class="stat-card"><div class="stat-value">${stats.total}</div><div class="stat-label">Total</div></div>
+      <div class="stat-card won"><div class="stat-value">${stats.won}</div><div class="stat-label">Won</div></div>
+      <div class="stat-card lost"><div class="stat-value">${stats.lost}</div><div class="stat-label">Lost</div></div>
+      <div class="stat-card void"><div class="stat-value">${stats.void}</div><div class="stat-label">Void</div></div>
+      <div class="stat-card pending"><div class="stat-value">${stats.pending}</div><div class="stat-label">Pending</div></div>
+      <div class="stat-card won"><div class="stat-value">${stats.winPct}%</div><div class="stat-label">Win Rate</div></div>
+    </div>
+    <div class="admin-head">
+      <div style="color:var(--muted);font-size:13px">${list.length} prediction record${list.length === 1 ? "" : "s"}</div>
+      <button class="btn btn-primary" data-action="admin-new-pred"><i class="fa-solid fa-plus"></i> Add Prediction</button>
+    </div>
+    ${list.length ? `<div class="table-wrap"><table>
+      <thead><tr>
+        <th>Match</th><th>League</th><th>Kickoff</th><th>Prediction</th><th>Odds</th>
+        <th>Status</th><th>Access</th><th>Published</th><th>Actions</th>
+      </tr></thead>
+      <tbody>
+        ${list.map(p => `<tr>
+          <td><div class="t-team"><b>${esc(p.homeTeam)} vs ${esc(p.awayTeam)}</b>
+            ${p.homeScore !== null && p.homeScore !== undefined ? `<small>Score: ${esc(p.homeScore)} - ${esc(p.awayScore)}</small>` : ""}</div></td>
+          <td>${esc(p.league || "—")}</td>
+          <td>${esc(fmtDate(toDate(p.kickoff)))}<br><small style="color:var(--muted)">${esc(fmtTime(toDate(p.kickoff)))}</small></td>
+          <td><b>${esc(p.prediction || "—")}</b></td>
+          <td>${esc(p.odds ?? "—")}</td>
+          <td>${statusTag(p.status)}</td>
+          <td>${p.vip ? '<span class="tag tag-vip">VIP</span>' : '<span class="tag tag-free">FREE</span>'}</td>
+          <td>${p.published === false ? '<span class="tag tag-pending">Draft</span>' : '<span class="tag tag-won">Live</span>'}</td>
+          <td><div class="mc-actions">
+            <button class="icon-btn" data-action="admin-edit-pred" data-id="${esc(p.id)}" title="Edit"><i class="fa-solid fa-pen"></i></button>
+            <button class="icon-btn" data-action="admin-settle" data-id="${esc(p.id)}" title="Settle"><i class="fa-solid fa-flag-checkered"></i></button>
+            <button class="icon-btn" data-action="admin-toggle-pub" data-id="${esc(p.id)}" title="Publish / Unpublish"><i class="fa-solid fa-eye"></i></button>
+            <button class="icon-btn danger" data-action="admin-del-pred" data-id="${esc(p.id)}" title="Delete"><i class="fa-solid fa-trash"></i></button>
+          </div></td>
+        </tr>`).join("")}
+      </tbody>
+    </table></div>` : emptyState("No predictions yet", "Click 'Add Prediction' to create your first record.", "fa-futbol")}
+  `;
+}
+
+function adminAccumulators() {
+  const list = [...state.accumulators].sort((a, b) => (toDate(b.createdAt) || 0) - (toDate(a.createdAt) || 0));
+  return `
+    <div class="admin-head">
+      <div style="color:var(--muted);font-size:13px">${list.length} accumulator${list.length === 1 ? "" : "s"}</div>
+      <button class="btn btn-primary" data-action="admin-new-acca"><i class="fa-solid fa-plus"></i> Build Accumulator</button>
+    </div>
+    ${list.length ? `<div class="match-grid">${list.map(a => {
+      const status = (a.status || "pending").toLowerCase();
+      return `<article class="match-card">
+        <div class="mc-top"><span class="league"><i class="fa-solid fa-layer-group"></i> ${esc(a.title || "Accumulator")}</span>
+          <span class="mc-date">${esc((a.selections || []).length)} legs</span></div>
+        <div class="mc-body">
+          <div style="display:flex;flex-direction:column;gap:6px;margin-bottom:12px">
+            ${(a.selections || []).map(s => `<div style="display:flex;justify-content:space-between;font-size:12px;color:var(--muted)">
+              <span>${esc(s.match)}</span><span style="color:var(--text);font-weight:700">${esc(s.prediction)} @${esc(s.odds)}</span></div>`).join("")}
+          </div>
+          <div class="mc-pred"><div><div class="p-label">Total Odds</div><div class="p-value">${esc(a.totalOdds || "—")}</div></div>
+            <div class="mc-odds"><div class="o-val" style="font-size:13px">${a.vip ? "VIP" : "FREE"}</div></div></div>
+        </div>
+        <div class="mc-foot">
+          <div style="display:flex;gap:6px">${statusTag(status)}${a.published === false ? '<span class="tag tag-pending">Draft</span>' : '<span class="tag tag-won">Live</span>'}</div>
+          <div class="mc-actions">
+            <button class="icon-btn" data-action="admin-settle-acca" data-id="${esc(a.id)}" title="Settle"><i class="fa-solid fa-flag-checkered"></i></button>
+            <button class="icon-btn danger" data-action="admin-del-acca" data-id="${esc(a.id)}" title="Delete"><i class="fa-solid fa-trash"></i></button>
+          </div>
+        </div>
+      </article>`;
+    }).join("")}</div>` : emptyState("No accumulators yet", "Click 'Build Accumulator' to create one.", "fa-layer-group")}
+  `;
+}
+
+function adminUsers() {
+  const users = state.adminUsers || [];
+  const q = (state.filters.search || "").toLowerCase();
+  const filtered = q ? users.filter(u => (u.email || "").toLowerCase().includes(q) || (u.name || "").toLowerCase().includes(q)) : users;
+  return `
+    <div class="filter-bar">
+      <div class="f-group f-search"><label>Search users</label>
+        <input type="text" id="fSearch" placeholder="Name or email…" value="${esc(state.filters.search || "")}"></div>
+      <div class="f-group" style="max-width:200px;justify-content:flex-end">
+        <label>&nbsp;</label><span style="color:var(--muted);font-size:13px">${filtered.length} user${filtered.length === 1 ? "" : "s"}</span>
+      </div>
+    </div>
+    ${filtered.length ? `<div class="table-wrap"><table>
+      <thead><tr><th>User</th><th>Email</th><th>VIP Status</th><th>VIP Expiry</th><th>Actions</th></tr></thead>
+      <tbody>
+        ${filtered.map(u => {
+          const vu = toDate(u.vipUntil);
+          const isVip = vu && vu > new Date();
+          return `<tr>
+            <td><div class="t-team"><b>${esc(u.name || "—")}</b><small>${esc(u.id)}</small></div></td>
+            <td>${esc(u.email || "—")}</td>
+            <td>${isVip ? '<span class="tag tag-vip">VIP ACTIVE</span>' : '<span class="tag tag-pending">FREE</span>'}</td>
+            <td>${isVip ? esc(fmtDate(vu, { day: "2-digit", month: "short", year: "numeric" })) : "—"}</td>
+            <td><div class="mc-actions">
+              <button class="icon-btn" data-action="admin-set-vip" data-id="${esc(u.id)}" title="Set VIP"><i class="fa-solid fa-crown"></i></button>
+              <button class="icon-btn danger" data-action="admin-clear-vip" data-id="${esc(u.id)}" title="Remove VIP"><i class="fa-solid fa-xmark"></i></button>
+            </div></td>
+          </tr>`;
+        }).join("")}
+      </tbody>
+    </table></div>` : emptyState("No users found", "Registered users will appear here.", "fa-users")}
+  `;
+}
+
+function adminSettings() {
+  const s = state.settings || {};
+  const pkgs = Array.isArray(s.packages) && s.packages.length ? s.packages : [
+    { name: "Weekly", price: 300, days: 7 },
+    { name: "Monthly", price: 1000, days: 30 },
+    { name: "Quarterly", price: 2500, days: 90 }
+  ];
+  return `<form id="settingsForm" style="max-width:760px;display:flex;flex-direction:column;gap:16px">
+    <div class="chart-card">
+      <h3><i class="fa-solid fa-bullhorn"></i> Homepage Announcement</h3>
+      <div class="field"><label>Announcement text</label>
+        <textarea id="setAnnounce" placeholder="e.g. Free tips posted daily at 9am EAT">${esc(s.announcement || "")}</textarea></div>
+    </div>
+    <div class="chart-card">
+      <h3><i class="fa-solid fa-link"></i> Contact Links</h3>
+      <div class="form-grid">
+        <div class="field"><label>Telegram URL</label>
+          <input type="url" id="setTelegram" placeholder="https://t.me/yourchannel" value="${esc(s.telegram || "")}"></div>
+        <div class="field"><label>WhatsApp Number</label>
+          <input type="text" id="setWhatsapp" placeholder="254712345678" value="${esc(s.whatsapp || "")}">
+          <small>Include country code, digits only.</small></div>
+      </div>
+    </div>
+    <div class="chart-card">
+      <h3><i class="fa-solid fa-crown"></i> VIP Packages</h3>
+      <div id="pkgRows" style="display:flex;flex-direction:column;gap:10px">
+        ${pkgs.map((p, i) => `
+          <div class="form-grid" data-pkg-row="${i}" style="background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:12px">
+            <div class="field"><label>Name</label><input type="text" class="pkg-name" value="${esc(p.name)}"></div>
+            <div class="field"><label>Price (KES)</label><input type="number" class="pkg-price" value="${esc(p.price)}"></div>
+            <div class="field"><label>Duration (days)</label><input type="number" class="pkg-days" value="${esc(p.days)}"></div>
+            <div class="field" style="justify-content:flex-end"><button type="button" class="btn btn-danger btn-sm" data-action="remove-pkg" data-idx="${i}"><i class="fa-solid fa-trash"></i> Remove</button></div>
+          </div>
+        `).join("")}
+      </div>
+      <button type="button" class="btn btn-ghost btn-sm" data-action="add-pkg" style="margin-top:10px"><i class="fa-solid fa-plus"></i> Add package</button>
+    </div>
+    <button type="submit" class="btn btn-primary" id="saveSettings"><i class="fa-solid fa-floppy-disk"></i> Save Settings</button>
+  </form>`;
+}
+
+/* =====================================================================
+   ADMIN: PREDICTION FORM
+   ===================================================================== */
+function adminPredForm(p = null) {
+  const isEdit = !!p;
+  p = p || {};
+  const kickoffVal = p.kickoff ? toDate(p.kickoff) : new Date();
+  const kISO = kickoffVal ? (() => { const d = kickoffVal; const pad = n => String(n).padStart(2, "0");
+    return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`; })() : "";
+
+  const cats = p.categories || [];
+  const catChecks = Object.entries(CATEGORIES).map(([k, m]) => `
+    <label class="cat-check ${cats.includes(k) ? "checked" : ""}">
+      <input type="checkbox" class="cat-cb" value="${k}" ${cats.includes(k) ? "checked" : ""}> ${esc(m.name)}
+    </label>`).join("");
+
+  return `
+    <div class="modal-head">
+      <h3><i class="fa-solid ${isEdit ? "fa-pen" : "fa-plus"}"></i> ${isEdit ? "Edit Prediction" : "Add Prediction"}</h3>
+      <button class="modal-close" data-action="modal-close"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <div class="modal-body">
+      <form id="predForm" style="display:flex;flex-direction:column;gap:16px">
+        <div class="form-grid">
+          <div class="field"><label>Home Team *</label><input type="text" id="pHome" required value="${esc(p.homeTeam || "")}"></div>
+          <div class="field"><label>Away Team *</label><input type="text" id="pAway" required value="${esc(p.awayTeam || "")}"></div>
+          <div class="field"><label>Home Logo URL</label><input type="url" id="pHomeLogo" placeholder="https://…" value="${esc(p.homeLogo || "")}"></div>
+          <div class="field"><label>Away Logo URL</label><input type="url" id="pAwayLogo" placeholder="https://…" value="${esc(p.awayLogo || "")}"></div>
+          <div class="field"><label>League</label><input type="text" id="pLeague" placeholder="Premier League" value="${esc(p.league || "")}"></div>
+          <div class="field"><label>Country</label><input type="text" id="pCountry" placeholder="England" value="${esc(p.country || "")}"></div>
+          <div class="field"><label>Kickoff *</label><input type="datetime-local" id="pKickoff" required value="${esc(kISO)}"></div>
+          <div class="field"><label>Prediction *</label><input type="text" id="pPrediction" placeholder="Over 2.5 Goals" required value="${esc(p.prediction || "")}"></div>
+          <div class="field"><label>Market</label><input type="text" id="pMarket" placeholder="Total Goals" value="${esc(p.market || "")}"></div>
+          <div class="field"><label>Odds *</label><input type="number" id="pOdds" step="0.01" min="1" required value="${esc(p.odds ?? "")}"></div>
+          <div class="field"><label>Confidence (%)</label><input type="number" id="pConfidence" min="0" max="100" value="${esc(p.confidence ?? "")}"></div>
+          <div class="field"><label>Status</label>
+            <select id="pStatus">
+              ${["pending", "won", "lost", "void"].map(s => `<option value="${s}" ${(p.status || "pending") === s ? "selected" : ""}>${s.charAt(0).toUpperCase() + s.slice(1)}</option>`).join("")}
+            </select>
+          </div>
+          <div class="field"><label>Home Score</label><input type="number" id="pHomeScore" min="0" value="${p.homeScore ?? ""}"></div>
+          <div class="field"><label>Away Score</label><input type="number" id="pAwayScore" min="0" value="${p.awayScore ?? ""}"></div>
+        </div>
+        <div class="field">
+          <label>Categories</label>
+          <div class="cat-grid">${catChecks}</div>
+        </div>
+        <div class="form-grid">
+          <label class="check-row"><input type="checkbox" id="pVip" ${p.vip ? "checked" : ""}> VIP Prediction</label>
+          <label class="check-row"><input type="checkbox" id="pPublished" ${p.published !== false ? "checked" : ""}> Published (visible on site)</label>
+        </div>
+        <div class="field"><label>Analysis</label>
+          <textarea id="pAnalysis" placeholder="Prediction explanation…">${esc(p.analysis || "")}</textarea></div>
+        <div class="form-grid">
+          <div class="field"><label>Recent Form</label><textarea id="pForm" placeholder="e.g. W W D L W">${esc(p.form || "")}</textarea></div>
+          <div class="field"><label>Head-to-Head</label><textarea id="pH2h" placeholder="e.g. Last 5: 2-1, 1-1…">${esc(p.h2h || "")}</textarea></div>
+        </div>
+      </form>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-ghost" data-action="modal-close">Cancel</button>
+      <button class="btn btn-primary" id="savePred"><i class="fa-solid fa-floppy-disk"></i> ${isEdit ? "Update" : "Save"} Prediction</button>
+    </div>`;
+}
+
+async function openPredForm(id = null) {
+  const existing = id ? state.predictions.find(p => p.id === id) : null;
+  openModal(adminPredForm(existing), true);
+  $$(".cat-cb").forEach(cb => {
+    cb.addEventListener("change", () => cb.closest(".cat-check").classList.toggle("checked", cb.checked));
+  });
+  $("#savePred").addEventListener("click", () => savePred(existing));
+}
+
+async function savePred(existing) {
+  const home = $("#pHome").value.trim();
+  const away = $("#pAway").value.trim();
+  const prediction = $("#pPrediction").value.trim();
+  const odds = parseFloat($("#pOdds").value);
+  const kickoffRaw = $("#pKickoff").value;
+  if (!home || !away || !prediction || isNaN(odds) || !kickoffRaw) {
+    toast("Please fill all required fields", "error"); return;
+  }
+  const kickoffDate = new Date(kickoffRaw);
+  const categories = $$(".cat-cb:checked").map(c => c.value);
+  const data = {
+    homeTeam: home,
+    awayTeam: away,
+    homeLogo: $("#pHomeLogo").value.trim() || "",
+    awayLogo: $("#pAwayLogo").value.trim() || "",
+    league: $("#pLeague").value.trim(),
+    country: $("#pCountry").value.trim(),
+    kickoff: Timestamp.fromDate(kickoffDate),
+    prediction,
+    market: $("#pMarket").value.trim(),
+    odds,
+    confidence: $("#pConfidence").value ? parseInt($("#pConfidence").value) : null,
+    status: $("#pStatus").value,
+    homeScore: $("#pHomeScore").value !== "" ? parseInt($("#pHomeScore").value) : null,
+    awayScore: $("#pAwayScore").value !== "" ? parseInt($("#pAwayScore").value) : null,
+    categories,
+    vip: $("#pVip").checked,
+    published: $("#pPublished").checked,
+    analysis: $("#pAnalysis").value.trim(),
+    form: $("#pForm").value.trim(),
+    h2h: $("#pH2h").value.trim(),
+    updatedAt: serverTimestamp()
+  };
+  try {
+    if (existing) {
+      await updateDoc(doc(db, "predictions", existing.id), data);
+      toast("Prediction updated", "success");
+    } else {
+      data.createdAt = serverTimestamp();
+      await addDoc(collection(db, "predictions"), data);
+      toast("Prediction created", "success");
+    }
+    closeModal();
+  } catch (e) {
+    console.error(e);
+    toast("Save failed: " + e.message, "error");
+  }
+}
+
+async function openSettleForm(id) {
+  const p = state.predictions.find(x => x.id === id);
+  if (!p) return;
+  openModal(`
+    <div class="modal-head">
+      <h3><i class="fa-solid fa-flag-checkered"></i> Settle Prediction</h3>
+      <button class="modal-close" data-action="modal-close"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <div class="modal-body">
+      <p style="color:var(--muted);font-size:13.5px;margin-bottom:14px">${esc(p.homeTeam)} vs ${esc(p.awayTeam)} — <b>${esc(p.prediction)}</b></p>
+      <div class="form-grid">
+        <div class="field"><label>Home Score</label><input type="number" id="sHome" min="0" value="${p.homeScore ?? ""}"></div>
+        <div class="field"><label>Away Score</label><input type="number" id="sAway" min="0" value="${p.awayScore ?? ""}"></div>
+      </div>
+      <div class="form-grid" style="margin-top:14px">
+        <div class="field"><label>Outcome</label>
+          <select id="sStatus">
+            ${["pending", "won", "lost", "void"].map(s => `<option value="${s}" ${(p.status || "pending") === s ? "selected" : ""}>${s.charAt(0).toUpperCase() + s.slice(1)}</option>`).join("")}
+          </select>
+        </div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-ghost" data-action="modal-close">Cancel</button>
+      <button class="btn btn-primary" id="saveSettle"><i class="fa-solid fa-floppy-disk"></i> Save Result</button>
+    </div>`);
+  $("#saveSettle").addEventListener("click", async () => {
+    try {
+      await updateDoc(doc(db, "predictions", id), {
+        homeScore: $("#sHome").value !== "" ? parseInt($("#sHome").value) : null,
+        awayScore: $("#sAway").value !== "" ? parseInt($("#sAway").value) : null,
+        status: $("#sStatus").value,
+        updatedAt: serverTimestamp()
+      });
+      toast("Result saved", "success");
+      closeModal();
+    } catch (e) { toast("Failed: " + e.message, "error"); }
+  });
+}
+
+/* =====================================================================
+   ADMIN: ACCUMULATOR BUILDER
+   ===================================================================== */
+function openAccaForm() {
+  const preds = state.predictions.filter(isPublished).slice(0, 60);
+  const checks = preds.map(p => `
+    <label class="cat-check" style="width:100%;justify-content:space-between">
+      <span style="display:flex;align-items:center;gap:8px">
+        <input type="checkbox" class="acca-cb" data-id="${esc(p.id)}" data-odds="${esc(p.odds || 1)}" data-match="${esc(p.homeTeam + ' vs ' + p.awayTeam)}" data-pred="${esc(p.prediction)}">
+        <span>${esc(p.homeTeam)} vs ${esc(p.awayTeam)}</span>
+      </span>
+      <span style="color:var(--green);font-weight:700">${esc(p.prediction)} @${esc(p.odds || "—")}</span>
+    </label>`).join("");
+
+  openModal(`
+    <div class="modal-head">
+      <h3><i class="fa-solid fa-calculator"></i> Build Accumulator</h3>
+      <button class="modal-close" data-action="modal-close"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <div class="modal-body">
+      <form id="accaForm" style="display:flex;flex-direction:column;gap:16px">
+        <div class="field"><label>Title *</label><input type="text" id="aTitle" placeholder="Daily 5-Odds Acca" required></div>
+        <div class="field"><label>Select Matches</label>
+          <div style="max-height:280px;overflow-y:auto;display:flex;flex-direction:column;gap:6px;padding:4px">
+            ${checks || '<span style="color:var(--muted);font-size:13px">No published predictions available.</span>'}
+          </div>
+        </div>
+        <div class="check-row" style="justify-content:space-between">
+          <span>Combined Odds</span><b id="accaTotal" style="color:var(--green);font-size:18px">1.00</b>
+        </div>
+        <div class="form-grid">
+          <label class="check-row"><input type="checkbox" id="aVip"> VIP Accumulator</label>
+          <label class="check-row"><input type="checkbox" id="aPublished" checked> Published</label>
+        </div>
+        <div class="field"><label>Analysis</label><textarea id="aAnalysis" placeholder="Accumulator analysis…"></textarea></div>
+      </form>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-ghost" data-action="modal-close">Cancel</button>
+      <button class="btn btn-primary" id="saveAcca"><i class="fa-solid fa-floppy-disk"></i> Save Accumulator</button>
+    </div>`, true);
+
+  const updateTotal = () => {
+    let total = 1;
+    $$(".acca-cb:checked").forEach(cb => { total *= parseFloat(cb.dataset.odds) || 1; });
+    $("#accaTotal").textContent = total.toFixed(2);
+  };
+  $$(".acca-cb").forEach(cb => cb.addEventListener("change", updateTotal));
+
+  $("#saveAcca").addEventListener("click", async () => {
+    const title = $("#aTitle").value.trim();
+    const selected = $$(".acca-cb:checked");
+    if (!title || !selected.length) { toast("Enter a title and select at least one match", "error"); return; }
+    const selections = selected.map(cb => ({
+      match: cb.dataset.match, prediction: cb.dataset.pred, odds: parseFloat(cb.dataset.odds) || 1
+    }));
+    const totalOdds = selections.reduce((acc, s) => acc * s.odds, 1);
+    try {
+      await addDoc(collection(db, "accumulators"), {
+        title, selections, totalOdds: Number(totalOdds.toFixed(2)),
+        vip: $("#aVip").checked, published: $("#aPublished").checked,
+        analysis: $("#aAnalysis").value.trim(), status: "pending",
+        createdAt: serverTimestamp(), updatedAt: serverTimestamp()
+      });
+      toast("Accumulator created", "success");
+      closeModal();
+    } catch (e) { toast("Failed: " + e.message, "error"); }
+  });
+}
+
+async function openSettleAcca(id) {
+  const a = state.accumulators.find(x => x.id === id);
+  if (!a) return;
+  openModal(`
+    <div class="modal-head">
+      <h3><i class="fa-solid fa-flag-checkered"></i> Settle Accumulator</h3>
+      <button class="modal-close" data-action="modal-close"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <div class="modal-body">
+      <p style="color:var(--muted);font-size:13.5px;margin-bottom:14px">${esc(a.title)} — ${esc(a.selections?.length || 0)} legs</p>
+      <div class="field"><label>Outcome</label>
+        <select id="asStatus">
+          ${["pending", "won", "lost", "void"].map(s => `<option value="${s}" ${(a.status || "pending") === s ? "selected" : ""}>${s.charAt(0).toUpperCase() + s.slice(1)}</option>`).join("")}
+        </select>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-ghost" data-action="modal-close">Cancel</button>
+      <button class="btn btn-primary" id="saveAccaSettle">Save</button>
+    </div>`);
+  $("#saveAccaSettle").addEventListener("click", async () => {
+    try {
+      await updateDoc(doc(db, "accumulators", id), { status: $("#asStatus").value, updatedAt: serverTimestamp() });
+      toast("Accumulator settled", "success");
+      closeModal();
+    } catch (e) { toast("Failed: " + e.message, "error"); }
+  });
+}
+
+/* =====================================================================
+   MATCH ANALYSIS MODAL
+   ===================================================================== */
+function openMatchModal(id) {
+  const p = state.predictions.find(x => x.id === id);
+  if (!p) return;
+  const kickoff = toDate(p.kickoff);
+  const status = (p.status || "pending").toLowerCase();
+  openModal(`
+    <div class="modal-head">
+      <h3><i class="fa-solid fa-chart-simple"></i> Match Analysis</h3>
+      <button class="modal-close" data-action="modal-close"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <div class="modal-body">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px;padding:16px;background:var(--bg3);border:1px solid var(--border);border-radius:12px">
+        <div style="text-align:center;flex:1">
+          <div style="font-weight:800;font-size:14px">${esc(p.homeTeam)}</div>
+          <div style="color:var(--muted);font-size:11.5px;margin-top:2px">Home</div>
+        </div>
+        <div style="text-align:center;padding:0 10px">
+          ${p.homeScore !== null && p.homeScore !== undefined
+            ? `<div style="font-size:24px;font-weight:900;color:var(--green)">${esc(p.homeScore)} – ${esc(p.awayScore)}</div>`
+            : `<div style="color:var(--muted);font-size:11px;font-weight:700">VS</div>`}
+        </div>
+        <div style="text-align:center;flex:1">
+          <div style="font-weight:800;font-size:14px">${esc(p.awayTeam)}</div>
+          <div style="color:var(--muted);font-size:11.5px;margin-top:2px">Away</div>
+        </div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px">
+        <div class="check-row"><i class="fa-solid fa-trophy" style="color:var(--green)"></i> ${esc(p.league || "—")}</div>
+        <div class="check-row"><i class="fa-solid fa-globe" style="color:var(--green)"></i> ${esc(p.country || "—")}</div>
+        <div class="check-row"><i class="fa-regular fa-calendar" style="color:var(--green)"></i> ${esc(fmtDate(kickoff))} ${esc(fmtTime(kickoff))}</div>
+        <div class="check-row"><i class="fa-solid fa-tag" style="color:var(--green)"></i> ${statusTag(status)}</div>
+      </div>
+
+      <div class="mc-pred" style="margin-bottom:16px">
+        <div>
+          <div class="p-label">Selected Market</div>
+          <div class="p-value">${esc(p.prediction || "—")}</div>
+          ${p.market ? `<div style="color:var(--muted);font-size:12px;margin-top:3px">${esc(p.market)}</div>` : ""}
+        </div>
+        <div class="mc-odds">
+          <div class="o-val">${esc(p.odds ?? "—")}</div>
+          <div class="o-label">Odds</div>
+        </div>
+      </div>
+
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px">
+        <span class="tag ${p.vip ? "tag-vip" : "tag-free"}">${p.vip ? "VIP" : "FREE"}</span>
+        ${p.confidence ? `<span class="tag tag-conf">Confidence ${esc(p.confidence)}%</span>` : ""}
+      </div>
+
+      ${p.analysis ? `<div class="chart-card" style="margin-bottom:14px"><h3><i class="fa-solid fa-lightbulb"></i> Prediction Explanation</h3>
+        <p style="color:var(--muted);font-size:13.5px;line-height:1.7;white-space:pre-wrap">${esc(p.analysis)}</p></div>` : ""}
+      ${p.form ? `<div class="chart-card" style="margin-bottom:14px"><h3><i class="fa-solid fa-chart-line"></i> Recent Form</h3>
+        <p style="color:var(--muted);font-size:13.5px;white-space:pre-wrap">${esc(p.form)}</p></div>` : ""}
+      ${p.h2h ? `<div class="chart-card"><h3><i class="fa-solid fa-handshake"></i> Head-to-Head</h3>
+        <p style="color:var(--muted);font-size:13.5px;white-space:pre-wrap">${esc(p.h2h)}</p></div>` : ""}
+      ${!p.analysis && !p.form && !p.h2h ? `<p style="color:var(--muted);font-size:13px;text-align:center;padding:20px">No additional analysis provided for this match.</p>` : ""}
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-ghost" data-action="modal-close">Close</button>
+    </div>`, true);
+}
+
+function openAccaModal(id) {
+  const a = state.accumulators.find(x => x.id === id);
+  if (!a) return;
+  openModal(`
+    <div class="modal-head">
+      <h3><i class="fa-solid fa-layer-group"></i> ${esc(a.title || "Accumulator")}</h3>
+      <button class="modal-close" data-action="modal-close"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <div class="modal-body">
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px">
+        <span class="tag ${a.vip ? "tag-vip" : "tag-free"}">${a.vip ? "VIP" : "FREE"}</span>
+        ${statusTag(a.status)}
+      </div>
+      <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:16px">
+        ${(a.selections || []).map(s => `<div style="display:flex;justify-content:space-between;gap:10px;background:var(--bg3);border:1px solid var(--border);border-radius:9px;padding:11px 13px;font-size:13px">
+          <span style="color:var(--muted)">${esc(s.match)}</span>
+          <span style="font-weight:700">${esc(s.prediction)} <span style="color:var(--green)">@${esc(s.odds)}</span></span>
+        </div>`).join("")}
+      </div>
+      <div class="mc-pred">
+        <div><div class="p-label">Total Odds</div><div class="p-value" style="font-size:22px">${esc(a.totalOdds || "—")}</div></div>
+      </div>
+      ${a.analysis ? `<div class="chart-card" style="margin-top:16px"><h3><i class="fa-solid fa-lightbulb"></i> Analysis</h3>
+        <p style="color:var(--muted);font-size:13.5px;line-height:1.7;white-space:pre-wrap">${esc(a.analysis)}</p></div>` : ""}
+    </div>
+    <div class="modal-foot"><button class="btn btn-ghost" data-action="modal-close">Close</button></div>`, true);
+}
+
+/* =====================================================================
+   SUBSCRIBE FLOW (PayHero checkout UI)
+   ===================================================================== */
+function openSubscribeModal(pkg, price, days) {
+  openModal(`
+    <div class="modal-head">
+      <h3><i class="fa-solid fa-crown" style="color:#fcd34d"></i> Get ${esc(pkg)} VIP</h3>
+      <button class="modal-close" data-action="modal-close"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <div class="modal-body">
+      <div class="mc-pred" style="margin-bottom:16px">
+        <div><div class="p-label">Package</div><div class="p-value">${esc(pkg)} — ${esc(days)} days</div></div>
+        <div class="mc-odds"><div class="o-val">KES ${esc(price)}</div><div class="o-label">Total</div></div>
+      </div>
+      <label for="vipPhone" style="display:block;font-size:13px;font-weight:800;margin-bottom:8px">M-Pesa phone number</label>
+      <input id="vipPhone" type="tel" inputmode="numeric" autocomplete="tel" maxlength="13"
+        placeholder="07XXXXXXXX or 2547XXXXXXXX"
+        style="display:block;width:100%;box-sizing:border-box;background:var(--bg3);color:var(--text);border:1px solid var(--border);border-radius:10px;padding:15px;font-size:18px;letter-spacing:.5px;outline:none" />
+      <p style="color:var(--muted);font-size:12px;line-height:1.6;margin-top:9px">Enter the number that should receive the M-Pesa payment request. Your phone will prompt you to enter your M-Pesa PIN after checkout is connected.</p>
+      <div id="vipPaymentMessage" role="status" style="display:none;margin-top:12px;padding:11px;border-radius:9px;background:var(--bg3);font-size:13px"></div>
+      <button class="btn btn-primary btn-block" id="vipPayButton" type="button" style="margin-top:16px" data-action="vip-pay" data-pkg="${esc(pkg)}" data-price="${esc(price)}" data-days="${esc(days)}">
+        <i class="fa-solid fa-mobile-screen-button"></i> Continue to M-Pesa
+      </button>
+      <p style="color:var(--muted);font-size:11.5px;margin-top:10px;text-align:center">Secure payment is processed by PayHero. Never share your M-Pesa PIN.</p>
+    </div>
+    <div class="modal-foot"><button class="btn btn-ghost" data-action="modal-close">Close</button></div>`);
+  // Focus the field after the modal is inserted; inputmode=numeric opens Android's number keyboard.
+  requestAnimationFrame(() => document.getElementById("vipPhone")?.focus());
+}
+
+/* =====================================================================
+   EVENTS (delegated)
+   ===================================================================== */
+document.addEventListener("click", async (e) => {
+  const t = e.target.closest("[data-action]");
+  if (!t) return;
+  const action = t.dataset.action;
+
+  if (action === "modal-close" || action === "modal-bg") { closeModal(); return; }
+  if (action === "close-drawer") { $("#drawer").classList.remove("open"); return; }
+
+  if (action === "logout") { e.preventDefault(); await doLogout(); return; }
+
+  if (action === "auth-tab") {
+    location.hash = t.dataset.mode === "login" ? "#/login" : "#/register";
+    return;
+  }
+  if (action === "forgot-pass") {
+    e.preventDefault();
+    const email = state.user?.email || prompt("Enter your email to receive a password reset link:");
+    if (!email) return;
+    try { await sendPasswordResetEmail(auth, email); toast("Password reset email sent", "success"); }
+    catch (err) { toast(err.message, "error"); }
+    return;
+  }
+  if (action === "change-name") {
+    const name = prompt("Enter your display name:", state.user?.displayName || "");
+    if (!name) return;
+    try {
+      await updateProfile(state.user, { displayName: name });
+      await updateDoc(doc(db, "users", state.user.uid), { name });
+      toast("Name updated", "success");
+    } catch (err) { toast(err.message, "error"); }
+    return;
+  }
+
+  if (action === "open-match") { openMatchModal(t.dataset.id); return; }
+  if (action === "open-acca") { openAccaModal(t.dataset.id); return; }
+
+  if (action === "subscribe") {
+    if (!state.user) { toast("Please login or register first", "info"); location.hash = "#/login"; return; }
+    openSubscribeModal(t.dataset.pkg, t.dataset.price, t.dataset.days);
+    return;
+  }
+
+  if (action === "vip-pay") {
+    const input = document.getElementById("vipPhone");
+    const message = document.getElementById("vipPaymentMessage");
+    const phone = (input?.value || "").replace(/[\s()+-]/g, "");
+    const normalized = phone.startsWith("254") ? phone : phone.startsWith("0") ? "254" + phone.slice(1) : "254" + phone;
+    if (!/^254[17]\d{8}$/.test(normalized)) {
+      message.style.display = "block";
+      message.style.color = "#fca5a5";
+      message.textContent = "Enter a valid Kenyan M-Pesa number, e.g. 0712345678.";
+      input?.focus();
+      return;
+    }
+    const user = auth?.currentUser;
+    if (!user) { toast("Please sign in before paying.", "info"); location.hash = "#/login"; return; }
+    if (PAYMENT_API_BASE.includes("YOUR-NEW-WEBSITE-PAYMENTS")) {
+      message.style.display = "block"; message.style.color = "#fca5a5";
+      message.textContent = "Website payment service URL has not been configured yet. No payment was sent.";
+      return;
+    }
+    const oldLabel = t.innerHTML; t.disabled = true; t.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Sending M-Pesa prompt…';
+    message.style.display = "block"; message.style.color = "var(--yellow)";
+    message.textContent = "Connecting securely to PayHero…";
+    try {
+      const idToken = await user.getIdToken();
+      const response = await fetch(PAYMENT_API_BASE.replace(/\/$/, "") + "/api/checkout", {
+        method: "POST", headers: { "Content-Type": "application/json", "Authorization": "Bearer " + idToken },
+        body: JSON.stringify({ plan: t.dataset.pkg, phone })
+      });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok || !result.reference) throw new Error(result.detail || "Could not start payment. Please try again.");
+      message.style.color = "var(--green)";
+      message.textContent = "M-Pesa request sent. Check your phone and enter your PIN only in the official M-Pesa prompt. Waiting for payment confirmation…";
+      const ref = encodeURIComponent(result.reference);
+      for (let attempt = 0; attempt < 30; attempt++) {
+        await new Promise(resolve => setTimeout(resolve, 3000));
+        const check = await fetch(PAYMENT_API_BASE.replace(/\/$/, "") + "/api/order-status/" + ref, { headers: { "Authorization": "Bearer " + idToken } });
+        const status = await check.json().catch(() => ({}));
+        if (check.ok && status.status === "PAID") { message.style.color = "var(--green)"; message.textContent = "Payment confirmed! Your VIP access has been activated."; toast("VIP payment confirmed", "success"); break; }
+        if (check.ok && status.status === "FAILED") { message.style.color = "#fca5a5"; message.textContent = "Payment was not completed. You can try again."; break; }
+      }
+    } catch (err) {
+      message.style.color = "#fca5a5"; message.textContent = err.message || "Payment failed. Please try again.";
+    } finally { t.disabled = false; t.innerHTML = oldLabel; }
+    return;
+  }
+
+  if (action === "admin-tab") {
+    state.adminTab = t.dataset.tab;
+    state.filters.search = ""; // reset search when switching admin tabs
+    state._pendingFocus = null;
+    renderCurrent();
+    return;
+  }
+  if (action === "admin-new-pred") { openPredForm(null); return; }
+  if (action === "admin-edit-pred") { openPredForm(t.dataset.id); return; }
+  if (action === "admin-settle") { openSettleForm(t.dataset.id); return; }
+  if (action === "admin-toggle-pub") {
+    const p = state.predictions.find(x => x.id === t.dataset.id);
+    if (!p) return;
+    try {
+      await updateDoc(doc(db, "predictions", p.id), { published: p.published === false, updatedAt: serverTimestamp() });
+      toast(p.published === false ? "Published" : "Unpublished", "success");
+    } catch (err) { toast(err.message, "error"); }
+    return;
+  }
+  if (action === "admin-del-pred") {
+    if (!(await confirmDialog("Delete this prediction permanently?", "Delete Prediction"))) return;
+    try { await deleteDoc(doc(db, "predictions", t.dataset.id)); toast("Deleted", "success"); }
+    catch (err) { toast(err.message, "error"); }
+    return;
+  }
+
+  if (action === "admin-new-acca") { openAccaForm(); return; }
+  if (action === "admin-settle-acca") { openSettleAcca(t.dataset.id); return; }
+  if (action === "admin-del-acca") {
+    if (!(await confirmDialog("Delete this accumulator permanently?", "Delete Accumulator"))) return;
+    try { await deleteDoc(doc(db, "accumulators", t.dataset.id)); toast("Deleted", "success"); }
+    catch (err) { toast(err.message, "error"); }
+    return;
+  }
+
+  if (action === "admin-set-vip") {
+    const uid = t.dataset.id;
+    const days = prompt("How many days of VIP access?", "30");
+    if (!days) return;
+    const n = parseInt(days);
+    if (!n || n <= 0) { toast("Invalid days", "error"); return; }
+    try {
+      const until = new Date(); until.setDate(until.getDate() + n);
+      await updateDoc(doc(db, "users", uid), { vipUntil: Timestamp.fromDate(until) });
+      toast(`VIP set for ${n} days`, "success");
+    } catch (err) { toast(err.message, "error"); }
+    return;
+  }
+  if (action === "admin-clear-vip") {
+    const uid = t.dataset.id;
+    if (!(await confirmDialog("Remove VIP access from this user?", "Remove VIP"))) return;
+    try { await updateDoc(doc(db, "users", uid), { vipUntil: null }); toast("VIP removed", "success"); }
+    catch (err) { toast(err.message, "error"); }
+    return;
+  }
+
+  if (action === "add-pkg") {
+    const wrap = $("#pkgRows");
+    if (!wrap) return;
+    const i = wrap.children.length;
+    const row = document.createElement("div");
+    row.className = "form-grid";
+    row.dataset.pkgRow = i;
+    row.style.cssText = "background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:12px";
+    row.innerHTML = `
+      <div class="field"><label>Name</label><input type="text" class="pkg-name" value="New Package"></div>
+      <div class="field"><label>Price (KES)</label><input type="number" class="pkg-price" value="500"></div>
+      <div class="field"><label>Duration (days)</label><input type="number" class="pkg-days" value="14"></div>
+      <div class="field" style="justify-content:flex-end"><button type="button" class="btn btn-danger btn-sm" data-action="remove-pkg"><i class="fa-solid fa-trash"></i> Remove</button></div>`;
+    wrap.appendChild(row);
+  }
+  if (action === "remove-pkg") {
+    const row = t.closest("[data-pkg-row]");
+    if (row) row.remove();
+  }
+});
+
+/* =====================================================================
+   FORM SUBMITS
+   ===================================================================== */
+document.addEventListener("submit", async (e) => {
+  if (e.target.id === "authForm") {
+    e.preventDefault();
+    const mode = location.hash.includes("register") ? "register" : "login";
+    const email = $("#authEmail").value.trim();
+    const pass = $("#authPass").value;
+    const btn = $("#authSubmit");
+    btn.disabled = true;
+    try {
+      if (mode === "register") {
+        const name = $("#authName").value.trim();
+        if (!name) throw new Error("Enter your name");
+        await doRegister(email, pass, name);
+        toast("Account created — welcome!", "success");
+      } else {
+        await doLogin(email, pass);
+        toast("Logged in", "success");
+      }
+      location.hash = "#/";
+    } catch (err) {
+      toast(err.message.replace("Firebase: ", ""), "error");
+    } finally { btn.disabled = false; }
+  }
+
+  if (e.target.id === "settingsForm") {
+    e.preventDefault();
+    const rows = $$("#pkgRows [data-pkg-row]");
+    const packages = rows.map(r => ({
+      name: $(".pkg-name", r).value.trim(),
+      price: parseInt($(".pkg-price", r).value) || 0,
+      days: parseInt($(".pkg-days", r).value) || 0
+    })).filter(p => p.name);
+    try {
+      await setDoc(doc(db, "settings", "site"), {
+        announcement: $("#setAnnounce").value.trim(),
+        telegram: $("#setTelegram").value.trim(),
+        whatsapp: $("#setWhatsapp").value.trim(),
+        packages,
+        updatedAt: serverTimestamp()
+      }, { merge: true });
+      toast("Settings saved", "success");
+    } catch (err) { toast("Failed: " + err.message, "error"); }
+  }
+});
+
+/* =====================================================================
+   FILTER INPUTS (debounced — focus preserved by renderCurrent)
+   ===================================================================== */
+let filterTimer = null;
+document.addEventListener("input", (e) => {
+  const id = e.target.id;
+  if (["fSearch", "fDate", "fLeague", "fType", "fOdds"].includes(id)) {
+    const key = { fSearch: "search", fDate: "date", fLeague: "league", fType: "type", fOdds: "odds" }[id];
+    state.filters[key] = e.target.value;
+    clearTimeout(filterTimer);
+    filterTimer = setTimeout(() => {
+      renderCurrent();
+    }, 250);
+  }
+});
+
+/* =====================================================================
+   MOBILE DRAWER
+   ===================================================================== */
+$("#hamburger").addEventListener("click", () => $("#drawer").classList.add("open"));
+
+/* =====================================================================
+   AFTER RENDER — focus restore + chart
+   ===================================================================== */
+function afterRender() {
+  // Restore focus to the previously active input
+  if (state._pendingFocus) {
+    const { id, selStart } = state._pendingFocus;
+    const el = document.getElementById(id);
+    if (el) {
+      try {
+        el.focus();
+        if (selStart != null && typeof el.setSelectionRange === "function") {
+          el.setSelectionRange(selStart, selStart);
+        }
+      } catch (e) { /* ignore */ }
+    }
+    state._pendingFocus = null;
+  }
+
+  // Chart on results page
+  if (location.hash === "#/results") {
+    const canvas = document.getElementById("perfChart");
+    if (canvas && typeof Chart !== "undefined") {
+      const all = state.predictions.filter(isPublished);
+      const s = computeStats(all);
+      if (canvas._chart) canvas._chart.destroy();
+      canvas._chart = new Chart(canvas, {
+        type: "doughnut",
+        data: {
+          labels: ["Won", "Lost", "Void", "Pending"],
+          datasets: [{
+            data: [s.won, s.lost, s.void, s.pending],
+            backgroundColor: ["#00d26a", "#ef4444", "#f59e0b", "#3b82f6"],
+            borderColor: "#0a0e1a",
+            borderWidth: 3
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          cutout: "65%",
+          plugins: {
+            legend: { position: "bottom", labels: { color: "#8b96ad", font: { family: "Inter", size: 12 }, padding: 14 } }
+          }
+        }
+      });
+    }
+  }
+}
+
+/* =====================================================================
+   INIT
+   ===================================================================== */
+document.getElementById("year").textContent = new Date().getFullYear();
+renderFooterSocial();
+if (CONFIGURED) {
+  renderCurrent();
+}
+</script>
+</body>
+</html>
