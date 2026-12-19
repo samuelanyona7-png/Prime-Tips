@@ -2528,7 +2528,7 @@ document.addEventListener("click", async (e) => {
     return;
   }
 
-  if (action === "modal-close" || action === "modal-bg") { closeModal(); return; }
+  if (action === "modal-close" || (action === "modal-bg" && t === e.target)) { closeModal(); return; }
   if (action === "close-drawer") { $("#drawer").classList.remove("open"); return; }
 
   if (action === "logout") { e.preventDefault(); await doLogout(); return; }
