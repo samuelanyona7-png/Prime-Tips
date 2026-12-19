@@ -2127,17 +2127,20 @@ function adminPredForm(p = null) {
     </div>
     <div class="modal-body">
       <form id="predForm" style="display:flex;flex-direction:column;gap:16px">
+        ${isEdit
+          ? `<div class="check-row"><i class="fa-solid fa-circle-info" style="color:var(--green)"></i> Change only what you need. Leave a field blank to keep its current value.</div>`
+          : `<small style="color:var(--muted)">Fields marked * are required. Other fields are optional.</small>`}
         <div class="form-grid">
-          <div class="field"><label>Home Team *</label><input type="text" id="pHome" required value="${esc(p.homeTeam || "")}"></div>
-          <div class="field"><label>Away Team *</label><input type="text" id="pAway" required value="${esc(p.awayTeam || "")}"></div>
+          <div class="field"><label>Home Team${isEdit ? "" : " *"}</label><input type="text" id="pHome" ${isEdit ? "" : "required"} value="${esc(p.homeTeam || "")}"></div>
+          <div class="field"><label>Away Team${isEdit ? "" : " *"}</label><input type="text" id="pAway" ${isEdit ? "" : "required"} value="${esc(p.awayTeam || "")}"></div>
           <div class="field"><label>Home Logo URL</label><input type="url" id="pHomeLogo" placeholder="https://…" value="${esc(p.homeLogo || "")}"></div>
           <div class="field"><label>Away Logo URL</label><input type="url" id="pAwayLogo" placeholder="https://…" value="${esc(p.awayLogo || "")}"></div>
           <div class="field"><label>League</label><input type="text" id="pLeague" placeholder="Premier League" value="${esc(p.league || "")}"></div>
           <div class="field"><label>Country</label><input type="text" id="pCountry" placeholder="England" value="${esc(p.country || "")}"></div>
-          <div class="field"><label>Kickoff (${esc(localTimeZone())}) *</label><input type="datetime-local" id="pKickoff" required value="${esc(kISO)}"></div>
-          <div class="field"><label>Prediction *</label><input type="text" id="pPrediction" placeholder="Over 2.5 Goals" required value="${esc(p.prediction || "")}"></div>
+          <div class="field"><label>Kickoff (${esc(localTimeZone())})${isEdit ? "" : " *"}</label><input type="datetime-local" id="pKickoff" ${isEdit ? "" : "required"} value="${esc(kISO)}"></div>
+          <div class="field"><label>Prediction${isEdit ? "" : " *"}</label><input type="text" id="pPrediction" placeholder="Over 2.5 Goals" ${isEdit ? "" : "required"} value="${esc(p.prediction || "")}"></div>
           <div class="field"><label>Market</label><input type="text" id="pMarket" placeholder="Total Goals" value="${esc(p.market || "")}"></div>
-          <div class="field"><label>Odds *</label><input type="number" id="pOdds" step="0.01" min="1" required value="${esc(p.odds ?? "")}"></div>
+          <div class="field"><label>Odds${isEdit ? "" : " *"}</label><input type="number" id="pOdds" step="0.01" min="1" ${isEdit ? "" : "required"} value="${esc(p.odds ?? "")}"></div>
           <div class="field"><label>Confidence (%)</label><input type="number" id="pConfidence" min="0" max="100" value="${esc(p.confidence ?? "")}"></div>
           <div class="field"><label>Status</label>
             <select id="pStatus">
@@ -2181,49 +2184,54 @@ async function openPredForm(id = null) {
 }
 
 async function savePred(existing) {
-  const home = $("#pHome").value.trim();
-  const away = $("#pAway").value.trim();
-  const prediction = $("#pPrediction").value.trim();
-  const odds = parseFloat($("#pOdds").value);
+  const fieldValue = (selector, previous = "") => {
+    const value = $(selector).value.trim();
+    return value || (existing ? String(previous ?? "") : "");
+  };
+  const home = fieldValue("#pHome", existing?.homeTeam);
+  const away = fieldValue("#pAway", existing?.awayTeam);
+  const prediction = fieldValue("#pPrediction", existing?.prediction);
+  const oddsRaw = $("#pOdds").value;
+  const odds = oddsRaw !== "" ? parseFloat(oddsRaw) : (existing?.odds ?? NaN);
   const kickoffRaw = $("#pKickoff").value;
+  const kickoff = kickoffRaw ? Timestamp.fromDate(new Date(kickoffRaw)) : (existing?.kickoff || null);
   const predictedHomeRaw = $("#pPredictedHomeScore").value;
   const predictedAwayRaw = $("#pPredictedAwayScore").value;
-  if (!home || !away || !prediction || isNaN(odds) || !kickoffRaw) {
-    toast("Please fill all required fields", "error"); return;
+  if (!home || !away || !prediction || isNaN(odds) || !kickoff) {
+    toast("Add the missing team, kickoff, prediction, or odds before saving.", "error"); return;
   }
-  if ((predictedHomeRaw === "") !== (predictedAwayRaw === "")) {
+  if (!existing && (predictedHomeRaw === "") !== (predictedAwayRaw === "")) {
     toast("Enter both predicted scores, or leave both blank.", "error"); return;
   }
-  const predictedHomeScore = predictedHomeRaw === "" ? null : Number(predictedHomeRaw);
-  const predictedAwayScore = predictedAwayRaw === "" ? null : Number(predictedAwayRaw);
+  const predictedHomeScore = predictedHomeRaw !== "" ? Number(predictedHomeRaw) : (existing?.predictedHomeScore ?? null);
+  const predictedAwayScore = predictedAwayRaw !== "" ? Number(predictedAwayRaw) : (existing?.predictedAwayScore ?? null);
   if ([predictedHomeScore, predictedAwayScore].some(score => score !== null && (!Number.isInteger(score) || score < 0))) {
     toast("Predicted scores must be whole numbers of zero or more.", "error"); return;
   }
-  const kickoffDate = new Date(kickoffRaw);
   const categories = $$(".cat-cb:checked").map(c => c.value);
   const data = {
     homeTeam: home,
     awayTeam: away,
-    homeLogo: $("#pHomeLogo").value.trim() || "",
-    awayLogo: $("#pAwayLogo").value.trim() || "",
-    league: $("#pLeague").value.trim(),
-    country: $("#pCountry").value.trim(),
-    kickoff: Timestamp.fromDate(kickoffDate),
+    homeLogo: fieldValue("#pHomeLogo", existing?.homeLogo),
+    awayLogo: fieldValue("#pAwayLogo", existing?.awayLogo),
+    league: fieldValue("#pLeague", existing?.league),
+    country: fieldValue("#pCountry", existing?.country),
+    kickoff,
     prediction,
-    market: $("#pMarket").value.trim(),
+    market: fieldValue("#pMarket", existing?.market),
     odds,
-    confidence: $("#pConfidence").value ? parseInt($("#pConfidence").value) : null,
+    confidence: $("#pConfidence").value ? parseInt($("#pConfidence").value) : (existing?.confidence ?? null),
     status: $("#pStatus").value,
-    homeScore: $("#pHomeScore").value !== "" ? parseInt($("#pHomeScore").value) : null,
-    awayScore: $("#pAwayScore").value !== "" ? parseInt($("#pAwayScore").value) : null,
+    homeScore: $("#pHomeScore").value !== "" ? parseInt($("#pHomeScore").value) : (existing?.homeScore ?? null),
+    awayScore: $("#pAwayScore").value !== "" ? parseInt($("#pAwayScore").value) : (existing?.awayScore ?? null),
     predictedHomeScore,
     predictedAwayScore,
     categories,
     vip: $("#pVip").checked,
     published: $("#pPublished").checked,
-    analysis: $("#pAnalysis").value.trim(),
-    form: $("#pForm").value.trim(),
-    h2h: $("#pH2h").value.trim(),
+    analysis: fieldValue("#pAnalysis", existing?.analysis),
+    form: fieldValue("#pForm", existing?.form),
+    h2h: fieldValue("#pH2h", existing?.h2h),
     updatedAt: serverTimestamp()
   };
   try {
