@@ -805,10 +805,8 @@ async function disablePushNotifications() {
    ADMIN CHECK — hardcoded UID (matches rules) + optional admin doc
    ===================================================================== */
 async function checkIsAdmin(uid) {
-  try {
-    const a = await getDoc(doc(db, "admins", uid));
-    return a.exists() && a.data()?.active === true;
-  } catch (e) { return false; }
+  const a = await getDoc(doc(db, "admins", uid));
+  return a.exists() && a.data()?.active === true;
 }
 
 /* =====================================================================
@@ -1080,7 +1078,12 @@ if (CONFIGURED) {
     state.user = user;
     if (user) {
       // Admin check
-      state.isAdmin = await checkIsAdmin(user.uid);
+      try {
+        state.isAdmin = await checkIsAdmin(user.uid);
+      } catch (e) {
+        state.isAdmin = false;
+        console.error("Admin access check failed:", e);
+      }
       // User doc
       try {
         const u = await getDoc(doc(db, "users", user.uid));
@@ -2695,9 +2698,17 @@ document.addEventListener("submit", async (e) => {
     btn.disabled = true;
     try {
       const user = await doLogin($("#adminEmail").value.trim(), $("#adminPass").value);
-      if (!await checkIsAdmin(user.uid)) {
+      let isAuthorized;
+      try {
+        isAuthorized = await checkIsAdmin(user.uid);
+      } catch (err) {
         await signOut(auth);
-        throw new Error("This account is not authorized as an administrator.");
+        const code = err.code ? ` (${err.code})` : "";
+        throw new Error(`Could not read admins/${user.uid}${code}. Check that the Firestore rules are published for project time-711de.`);
+      }
+      if (!isAuthorized) {
+        await signOut(auth);
+        throw new Error(`No active admin record found at admins/${user.uid}. Set its active field to boolean true in Firestore project time-711de.`);
       }
       toast("Admin sign-in successful", "success");
       location.hash = "#/admin";
