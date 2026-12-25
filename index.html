@@ -165,6 +165,21 @@ main{max-width:1280px;margin:0 auto;padding:22px 18px 70px;min-height:60vh}
 .stat-value{font-size:26px;font-weight:900;letter-spacing:-.8px;line-height:1}
 .stat-label{font-size:12px;color:var(--muted);margin-top:5px;font-weight:600;text-transform:uppercase;letter-spacing:.4px}
 
+.prediction-paper{
+  max-width:900px;margin:0 auto 18px;padding:clamp(30px,6vw,68px) clamp(16px,5vw,52px);
+  background-color:#f8f5ec;color:#111;
+}
+.prediction-date{
+  display:block;margin:0 0 8px;color:var(--paper-date-color,#111);
+  text-align:center;text-decoration:underline;
+}
+.prediction-line{
+  display:block;width:100%;padding:0;border:0;background:transparent;color:inherit;
+  font:inherit;line-height:inherit;text-align:inherit;overflow-wrap:anywhere;
+}
+.prediction-line:focus-visible{outline:2px solid currentColor;outline-offset:3px}
+.appearance-preview{max-width:900px}
+
 .match-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:14px}
 .match-card{
   background:var(--card);border:1px solid var(--border);border-radius:var(--radius);
@@ -573,7 +588,10 @@ footer{border-top:1px solid rgba(139,150,173,.14);background:rgba(5,7,13,.68)}
   .nav-links a{padding:8px 9px}
 }
 @media(max-width:640px){
-  .nav{height:60px}
+  .nav{height:60px;gap:8px}
+  .nav-user>a:first-child{display:none}
+  .nav-user{gap:6px}
+  .nav-right{gap:6px}
   main{padding:16px 12px 64px}
   .data-status-wrap{padding:8px 12px 0}
   .hero{min-height:0;padding:30px 20px;border-radius:17px}
@@ -717,6 +735,9 @@ import {
   Timestamp
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 import {
+  getStorage, ref as storageRef, uploadBytes, getDownloadURL, deleteObject
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-storage.js";
+import {
   getMessaging, getToken, deleteToken, onMessage
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging.js";
 import {
@@ -748,6 +769,31 @@ const CATEGORIES = {
   weekend:   { name: "Weekend",            icon: "fa-calendar-days" }
 };
 
+const DEFAULT_PREDICTION_APPEARANCE = {
+  backgroundColor: "#f8f5ec",
+  backgroundImage: "",
+  backgroundStoragePath: "",
+  texture: "cream",
+  textColor: "#111111",
+  fontSize: 30,
+  fontFamily: "serif",
+  bold: true,
+  italic: true,
+  lineSpacing: 1.2,
+  textAlign: "center",
+  dateColor: "#111111",
+  dateUnderline: true
+};
+const DEFAULT_VIP_PACKAGES = [
+  { name: "Daily VIP", price: 100, days: 1, benefits: ["VIP predictions", "24-hour access"], active: true },
+  { name: "Weekly VIP", price: 350, days: 7, benefits: ["VIP predictions", "7-day access"], active: true },
+  { name: "Monthly VIP", price: 999, days: 30, benefits: ["VIP predictions", "30-day access"], active: true, recommended: true },
+  { name: "Quarterly VIP", price: 2499, days: 90, benefits: ["VIP predictions", "90-day access"], active: true },
+  { name: "Yearly VIP", price: 7999, days: 365, benefits: ["VIP predictions", "365-day access"], active: true }
+];
+const MAX_PREDICTION_BACKGROUND_SIZE = 5 * 1024 * 1024;
+let appearancePreviewUrl = "";
+
 const CONFIGURED = !firebaseConfig.apiKey.includes("YOUR_");
 const FIREBASE_APPCHECK_SITE_KEY = "";
 
@@ -770,8 +816,15 @@ const state = {
   filters: { date: "", search: "", league: "", type: "", odds: "" },
   adminTab: "predictions",
   adminUsers: [],
+  adminVip: { loaded: false, loading: false, settings: null, analytics: null, payments: [], subscribers: [] },
+  userVip: { uid: "", loading: false, data: null },
   _pendingFocus: null
 };
+let openedAdminProofReference = "";
+const initialRouteParts = location.hash.split("/");
+state.pendingAdminProofReference = initialRouteParts[1] === "admin" && initialRouteParts[2] === "payments"
+  ? initialRouteParts[3] || ""
+  : "";
 
 /* ---------- UTILS ---------- */
 const $ = (s, r = document) => r.querySelector(s);
@@ -872,6 +925,15 @@ function initials(name) {
   if (!name) return "?";
   return name.trim().split(/\s+/).slice(0, 2).map(w => w[0]).join("").toUpperCase();
 }
+function vipPackagesFromSettings(settings) {
+  const configured = settings?.packages;
+  if (!Array.isArray(configured)) return DEFAULT_VIP_PACKAGES;
+  const names = configured.map(packageData => String(packageData?.name || "").toLowerCase());
+  if (configured.length === 3 && ["monthly", "quarterly", "weekly"].every(name => names.includes(name))) {
+    return DEFAULT_VIP_PACKAGES;
+  }
+  return configured;
+}
 
 /* ---------- FIREBASE INIT ---------- */
 let app, auth, db;
@@ -890,6 +952,58 @@ if (CONFIGURED) {
   } catch (e) {
     console.error("Firebase init failed", e);
   }
+}
+
+function paymentApiConfigured() {
+  return !PAYMENT_API_BASE.includes("YOUR-NEW-WEBSITE-PAYMENTS");
+}
+async function paymentApi(path, options = {}) {
+  if (!paymentApiConfigured()) throw new Error("The website payment service URL has not been configured.");
+  const headers = new Headers(options.headers || {});
+  const user = auth?.currentUser;
+  if (user) headers.set("Authorization", "Bearer " + await user.getIdToken());
+  if (options.body && !headers.has("Content-Type")) headers.set("Content-Type", "application/json");
+  const response = await fetch(PAYMENT_API_BASE.replace(/\/$/, "") + path, { ...options, headers });
+  const result = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(result.detail || "The payment service request failed.");
+  return result;
+}
+
+async function loadUserVipData() {
+  const uid = auth?.currentUser?.uid;
+  if (!uid || state.userVip.loading || state.userVip.uid === uid) return;
+  state.userVip = { uid, loading: true, data: null };
+  try {
+    const data = await paymentApi("/api/me/vip");
+    state.userVip = { uid, loading: false, data };
+  } catch (error) {
+    state.userVip = { uid, loading: false, data: null, error: error.message };
+    toast("Could not load payment history: " + error.message, "error");
+  }
+  if (location.hash === "#/dashboard") renderCurrent();
+}
+
+async function loadAdminVipData(force = false) {
+  if (state.adminVip.loading || (state.adminVip.loaded && !force)) return;
+  state.adminVip.loading = true;
+  state.adminVip.error = "";
+  try {
+    const paymentSearch = new URLSearchParams();
+    if (state.adminVip.searchFilter) paymentSearch.set("search", state.adminVip.searchFilter);
+    if (state.adminVip.statusFilter) paymentSearch.set("status", state.adminVip.statusFilter);
+    const paymentQuery = paymentSearch.toString();
+    const [settings, payments, subscribers, analytics] = await Promise.all([
+      paymentApi("/api/admin/vip/settings"),
+      paymentApi("/api/admin/payments" + (paymentQuery ? "?" + paymentQuery : "")),
+      paymentApi("/api/admin/vip/subscribers"),
+      paymentApi("/api/admin/vip/analytics")
+    ]);
+    state.adminVip = { ...state.adminVip, settings, payments, subscribers, analytics, loaded: true, loading: false, error: "" };
+  } catch (error) {
+    state.adminVip = { ...state.adminVip, loaded: true, loading: false, error: error.message };
+    toast("Could not load VIP management: " + error.message, "error");
+  }
+  if (location.hash.split("/")[1] === "admin" && state.adminTab === "vip") renderCurrent();
 }
 
 async function enablePushNotifications() {
@@ -1211,6 +1325,26 @@ function subscribeUsers() {
 
 /* ---------- LIVE USER DOC — VIP status updates in real time ---------- */
 let userDocUnsub = null;
+let vipExpiryTimer = null;
+function scheduleVipExpiryRefresh() {
+  if (vipExpiryTimer) clearTimeout(vipExpiryTimer);
+  const expiry = toDate(state.userDoc?.vipUntil);
+  if (!expiry || !state.user) return;
+  const remaining = expiry.getTime() - Date.now();
+  if (remaining <= 0 && !state.isVip) return;
+  const delay = Math.max(0, Math.min(60000, remaining));
+  vipExpiryTimer = setTimeout(() => {
+    const stillVip = expiry.getTime() > Date.now();
+    if (stillVip !== state.isVip) {
+      state.isVip = stillVip;
+      subscribeAllData();
+    }
+    if (location.hash === "#/dashboard") state.userVip.uid = "";
+    renderCurrent();
+    if (stillVip) scheduleVipExpiryRefresh();
+  }, delay);
+}
+
 function subscribeUserDoc(uid) {
   if (userDocUnsub) { try { userDocUnsub(); } catch (e) {} userDocUnsub = null; }
   if (!uid) return;
@@ -1219,6 +1353,7 @@ function subscribeUserDoc(uid) {
     if (!snap.exists()) return;
     const data = snap.data();
     state.userDoc = data;
+    scheduleVipExpiryRefresh();
     const vu = toDate(data.vipUntil);
     const newIsVip = !!(vu && vu > new Date());
     if (newIsVip !== state.isVip) {
@@ -1241,12 +1376,18 @@ if (CONFIGURED) {
   onAuthStateChanged(auth, async (user) => {
     state.user = user;
     if (user) {
+      state.userVip = { uid: "", loading: false, data: null };
+      state.adminVip = { loaded: false, loading: false, settings: null, analytics: null, payments: [], subscribers: [] };
       // Admin check
       try {
         state.isAdmin = await checkIsAdmin(user.uid);
       } catch (e) {
         state.isAdmin = false;
         console.error("Admin access check failed:", e);
+      }
+      if (state.isAdmin && state.pendingAdminProofReference) {
+        const paymentRoute = `#/admin/payments/${state.pendingAdminProofReference}`;
+        if (location.hash !== paymentRoute) location.hash = paymentRoute;
       }
       // User doc
       try {
@@ -1263,10 +1404,14 @@ if (CONFIGURED) {
           state.isVip = false;
         }
       } catch (e) { console.warn(e); }
+      scheduleVipExpiryRefresh();
       // Live listen on user doc — VIP status changes without page refresh
       subscribeUserDoc(user.uid);
     } else {
       state.isAdmin = false; state.isVip = false; state.userDoc = null;
+      state.userVip = { uid: "", loading: false, data: null };
+      state.adminVip = { loaded: false, loading: false, settings: null, analytics: null, payments: [], subscribers: [] };
+      if (vipExpiryTimer) { clearTimeout(vipExpiryTimer); vipExpiryTimer = null; }
       if (userDocUnsub) { try { userDocUnsub(); } catch (e) {} userDocUnsub = null; }
     }
     renderNavUser();
@@ -1388,64 +1533,99 @@ function statusTag(status) {
   return `<span class="tag ${map[s] || "tag-pending"}">${label}</span>`;
 }
 
-function matchCard(p) {
-  const kickoff = toDate(p.kickoff);
-  const status = (p.status || "pending").toLowerCase();
-  const vip = !!p.vip;
-  const scorePrediction = predictedScore(p);
-  const homeLogo = p.homeLogo
-    ? `<img src="${esc(p.homeLogo)}" alt="" onerror="this.style.display='none';this.parentNode.textContent='${esc(initials(p.homeTeam))}'">`
-    : esc(initials(p.homeTeam));
-  const awayLogo = p.awayLogo
-    ? `<img src="${esc(p.awayLogo)}" alt="" onerror="this.style.display='none';this.parentNode.textContent='${esc(initials(p.awayTeam))}'">`
-    : esc(initials(p.awayTeam));
+function normalizePredictionAppearance(value = {}) {
+  const source = value && typeof value === "object" ? value : {};
+  const color = (candidate, fallback) =>
+    typeof candidate === "string" && /^#[0-9a-f]{6}$/i.test(candidate) ? candidate : fallback;
+  const number = (candidate, fallback, min, max) => {
+    const parsed = Number(candidate);
+    return Number.isFinite(parsed) ? Math.min(max, Math.max(min, parsed)) : fallback;
+  };
+  const backgroundImage = typeof source.backgroundImage === "string" ? source.backgroundImage : "";
+  const backgroundStoragePath = typeof source.backgroundStoragePath === "string"
+    && source.backgroundStoragePath.startsWith("prediction-backgrounds/")
+    ? source.backgroundStoragePath : "";
+  return {
+    backgroundColor: color(source.backgroundColor, DEFAULT_PREDICTION_APPEARANCE.backgroundColor),
+    backgroundImage,
+    backgroundStoragePath,
+    texture: source.texture === "none" ? "none" : "cream",
+    textColor: color(source.textColor, DEFAULT_PREDICTION_APPEARANCE.textColor),
+    fontSize: number(source.fontSize, DEFAULT_PREDICTION_APPEARANCE.fontSize, 14, 48),
+    fontFamily: ["serif", "sans", "mono"].includes(source.fontFamily)
+      ? source.fontFamily : DEFAULT_PREDICTION_APPEARANCE.fontFamily,
+    bold: typeof source.bold === "boolean" ? source.bold : DEFAULT_PREDICTION_APPEARANCE.bold,
+    italic: typeof source.italic === "boolean" ? source.italic : DEFAULT_PREDICTION_APPEARANCE.italic,
+    lineSpacing: number(source.lineSpacing, DEFAULT_PREDICTION_APPEARANCE.lineSpacing, 1, 2.5),
+    textAlign: ["left", "center", "right"].includes(source.textAlign)
+      ? source.textAlign : DEFAULT_PREDICTION_APPEARANCE.textAlign,
+    dateColor: color(source.dateColor, DEFAULT_PREDICTION_APPEARANCE.dateColor),
+    dateUnderline: typeof source.dateUnderline === "boolean"
+      ? source.dateUnderline : DEFAULT_PREDICTION_APPEARANCE.dateUnderline
+  };
+}
 
-  let scoreHtml = "";
-  if (p.homeScore !== null && p.homeScore !== undefined && p.awayScore !== null && p.awayScore !== undefined) {
-    scoreHtml = `<span class="mc-score">${esc(p.homeScore)} <span>–</span> ${esc(p.awayScore)}</span>`;
+function safePredictionBackgroundUrl(value, allowBlob = false) {
+  if (!value) return "";
+  try {
+    const url = new URL(value);
+    const isFirebaseStorage = url.protocol === "https:"
+      && ["firebasestorage.googleapis.com", "storage.googleapis.com"].includes(url.hostname);
+    return isFirebaseStorage || (allowBlob && url.protocol === "blob:") ? url.href : "";
+  } catch {
+    return "";
+  }
+}
+
+function predictionPaperStyle(appearance, imageOverride = null) {
+  const imageUrl = safePredictionBackgroundUrl(
+    imageOverride === null ? appearance.backgroundImage : imageOverride,
+    imageOverride !== null
+  );
+  const texture = imageUrl
+    ? `url("${imageUrl}")`
+    : appearance.texture === "cream"
+      ? "repeating-linear-gradient(33deg,rgba(106,85,53,.025) 0,rgba(106,85,53,.025) 1px,transparent 1px,transparent 4px),repeating-linear-gradient(123deg,rgba(106,85,53,.018) 0,rgba(106,85,53,.018) 1px,transparent 1px,transparent 5px)"
+      : "none";
+  const fontFamily = {
+    serif: "Georgia,'Times New Roman',serif",
+    sans: "Arial,Helvetica,sans-serif",
+    mono: "'Courier New',monospace"
+  }[appearance.fontFamily];
+  const fontWeight = appearance.bold ? 700 : 400;
+  const fontStyle = appearance.italic ? "italic" : "normal";
+  return `background-color:${appearance.backgroundColor};background-image:${texture};background-size:${imageUrl ? "cover" : "auto"};background-position:center;background-repeat:${imageUrl ? "no-repeat" : "repeat"};color:${appearance.textColor};font-family:${fontFamily};font-size:clamp(14px,${appearance.fontSize / 7.68}vw,${appearance.fontSize}px);font-weight:${fontWeight};font-style:${fontStyle};line-height:${appearance.lineSpacing};text-align:${appearance.textAlign};--paper-date-color:${appearance.dateColor}`;
+}
+
+function predictionDocuments(list, appearanceOverride = null, imageOverride = null) {
+  const appearance = normalizePredictionAppearance(appearanceOverride || state.settings.predictionAppearance);
+  const groups = new Map();
+  list.forEach(prediction => {
+    const kickoff = toDate(prediction.kickoff);
+    const key = kickoff ? localISO(kickoff) : "undated";
+    if (!groups.has(key)) groups.set(key, { kickoff, predictions: [] });
+    groups.get(key).predictions.push(prediction);
+  });
+  if (!groups.size) {
+    const today = new Date();
+    groups.set(localISO(today), { kickoff: today, predictions: [] });
   }
 
-  return `<article class="match-card">
-    <div class="mc-top">
-      <span class="league"><i class="fa-solid fa-trophy"></i> ${esc(p.league || "Unknown League")}${p.country ? ` · ${esc(p.country)}` : ""}</span>
-      <span class="mc-date" title="Kickoff shown in ${esc(localTimeZone())}"><i class="fa-regular fa-calendar"></i> ${esc(fmtKickoff(kickoff))}</span>
-    </div>
-    <div class="mc-body">
-      <div class="mc-teams">
-        <div class="mc-team">
-          <div class="logo">${homeLogo}</div>
-          <div class="name">${esc(p.homeTeam || "Home")}</div>
-        </div>
-        <div class="mc-vs">VS</div>
-        <div class="mc-team">
-          <div class="logo">${awayLogo}</div>
-          <div class="name">${esc(p.awayTeam || "Away")}</div>
-        </div>
-      </div>
-      <div class="mc-pred">
-        <div>
-          <div class="p-label">Prediction</div>
-          <div class="p-value">${esc(p.prediction || "—")}</div>
-          ${scorePrediction ? `<div style="font-size:11px;color:var(--muted);margin-top:5px">Predicted score: <b style="color:var(--text)">${esc(scorePrediction)}</b></div>` : ""}
-        </div>
-        <div class="mc-odds">
-          <div class="o-val">${esc(p.odds ?? "—")}</div>
-          <div class="o-label">Odds</div>
-        </div>
-      </div>
-    </div>
-    <div class="mc-foot">
-      <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
-        <span class="tag ${vip ? "tag-vip" : "tag-free"}">${vip ? '<i class="fa-solid fa-crown"></i> VIP' : '<i class="fa-solid fa-gift"></i> FREE'}</span>
-        ${statusTag(status)}
-        ${p.confidence ? `<span class="tag tag-conf"><i class="fa-solid fa-gauge-high"></i> ${esc(p.confidence)}%</span>` : ""}
-      </div>
-      <div style="display:flex;gap:8px;align-items:center">
-        ${scoreHtml}
-        <button class="icon-btn" data-action="open-match" data-id="${esc(p.id)}" title="Match analysis"><i class="fa-solid fa-chart-simple"></i></button>
-      </div>
-    </div>
-  </article>`;
+  return [...groups.values()].map(group => {
+    const date = group.kickoff
+      ? fmtDate(group.kickoff, { day: "2-digit", month: "2-digit", year: "numeric" })
+      : "Date not set";
+    const lines = group.predictions.length
+      ? group.predictions.map(prediction => {
+        const match = `${prediction.homeTeam || "Home"} – ${prediction.awayTeam || "Away"} = ${prediction.prediction || "—"}`;
+        return `<button type="button" class="prediction-line" data-action="open-match" data-id="${esc(prediction.id)}" aria-label="Open match analysis: ${esc(match)}">${esc(match)}</button>`;
+      }).join("")
+      : `<div class="prediction-line">No published predictions to preview.</div>`;
+    return `<article class="prediction-paper" style="${esc(predictionPaperStyle(appearance, imageOverride))}">
+      <time class="prediction-date" style="text-decoration:${appearance.dateUnderline ? "underline" : "none"}">${esc(date)}</time>
+      <div>${lines}</div>
+    </article>`;
+  }).join("");
 }
 
 function emptyState(title, text, icon = "fa-inbox") {
@@ -1521,14 +1701,14 @@ function viewHome() {
   const freeSection = `<section class="section">
     ${sectionHead("Today's Free Predictions", "fa-gift", fmtDate(new Date(), { weekday: "long", day: "numeric", month: "long" }), { href: "#/cat/free", text: "All free tips" })}
     ${todaysFree.length
-      ? `<div class="match-grid">${todaysFree.slice(0, 6).map(matchCard).join("")}</div>`
+      ? predictionDocuments(todaysFree.slice(0, 6))
       : emptyState("No free tips today", "Check back shortly — new tips are published daily.", "fa-gift")}
   </section>`;
 
   const bankerSection = `<section class="section">
     ${sectionHead("Banker of the Day", "fa-star", "Our highest-confidence selection", { href: "#/cat/banker", text: "More bankers" })}
     ${bankers.length
-      ? `<div class="match-grid">${bankers.slice(0, 3).map(matchCard).join("")}</div>`
+      ? predictionDocuments(bankers.slice(0, 3))
       : emptyState("No banker published", "The banker will be posted soon.", "fa-star")}
   </section>`;
 
@@ -1536,7 +1716,7 @@ function viewHome() {
     ? `<section class="section">
         ${sectionHead("VIP Predictions", "fa-crown", "Premium selections for members", { href: "#/cat/vip", text: "All VIP tips" })}
         ${todaysVip.length
-          ? `<div class="match-grid">${todaysVip.slice(0, 6).map(matchCard).join("")}</div>`
+        ? predictionDocuments(todaysVip.slice(0, 6))
           : emptyState("No VIP tips today", "New VIP selections will appear here.", "fa-crown")}
       </section>`
     : `<section class="section">
@@ -1552,7 +1732,7 @@ function viewHome() {
   const topSection = `<section class="section">
     ${sectionHead("Top Selections", "fa-fire", "Highest confidence picks", { href: "#/cat/free", text: "See all" })}
     ${topPicks.length
-      ? `<div class="match-grid">${topPicks.map(matchCard).join("")}</div>`
+      ? predictionDocuments(topPicks)
       : emptyState("No top selections yet", "Selections with 80%+ confidence will show here.", "fa-fire")}
   </section>`;
 
@@ -1568,14 +1748,14 @@ function viewHome() {
   const highOddsSection = `<section class="section">
     ${sectionHead("High-Odds Predictions", "fa-rocket", "Bigger risk, bigger rewards", { href: "#/cat/odds5", text: "More high odds" })}
     ${highOdds.length
-      ? `<div class="match-grid">${highOdds.map(matchCard).join("")}</div>`
+      ? predictionDocuments(highOdds)
       : emptyState("No high-odds picks", "Selections with 3.00+ odds will appear here.", "fa-rocket")}
   </section>`;
 
   const recentSection = `<section class="section">
     ${sectionHead("Recent Results", "fa-chart-line", "Latest settled tips", { href: "#/results", text: "Full results" })}
     ${recent.length
-      ? `<div class="match-grid">${recent.map(matchCard).join("")}</div>`
+      ? predictionDocuments(recent)
       : emptyState("No results yet", "Settled predictions will appear here.", "fa-chart-line")}
   </section>`;
 
@@ -1650,35 +1830,27 @@ function accaCard(a) {
    ===================================================================== */
 function renderPackages() {
   const s = state.settings || {};
-  const pkgs = Array.isArray(s.packages) && s.packages.length
-    ? s.packages
-    : [
-        { name: "Weekly", price: 300, days: 7 },
-        { name: "Monthly", price: 1000, days: 30 },
-        { name: "Quarterly", price: 2500, days: 90 }
-      ];
-  const featuredIdx = pkgs.length > 1 ? 1 : 0;
+  const pkgs = vipPackagesFromSettings(s).filter(p => p && p.active !== false);
+  const cryptoEnabled = (Array.isArray(s.cryptoCurrencies) ? s.cryptoCurrencies : []).some(c => c && c.enabled === true);
+  if (!pkgs.length) return `<div class="chart-card"><p style="color:var(--muted);text-align:center">VIP packages are temporarily unavailable.</p></div>`;
   return `<div class="packages">
-    ${pkgs.map((p, i) => `
-      <div class="package ${i === featuredIdx ? "featured" : ""}">
+    ${pkgs.map(p => `
+      <div class="package ${p.recommended ? "featured" : ""}">
+        ${p.recommended ? '<span class="tag tag-vip" style="margin-bottom:10px">RECOMMENDED</span>' : ""}
         <div class="pkg-name">${esc(p.name)}</div>
-        <div class="pkg-price">KES ${esc(p.price)} <small>/ ${esc(p.days)} days</small></div>
-        <div class="pkg-dur">Full VIP access for ${esc(p.days)} days</div>
+        <div class="pkg-price">KSh ${esc(p.price)} <small>/ ${esc(p.days)} days</small></div>
+        <div class="pkg-dur">Full VIP access for ${esc(p.days)} ${Number(p.days) === 1 ? "day" : "days"}</div>
         <ul>
-          <li><i class="fa-solid fa-check"></i> All VIP predictions</li>
-          <li><i class="fa-solid fa-check"></i> Premium accumulators</li>
-          <li><i class="fa-solid fa-check"></i> Detailed match analysis</li>
-          <li><i class="fa-solid fa-check"></i> VIP results history</li>
-          <li><i class="fa-solid fa-check"></i> Telegram VIP channel</li>
+          ${(Array.isArray(p.benefits) && p.benefits.length ? p.benefits : ["VIP predictions"]).map(benefit => `<li><i class="fa-solid fa-check"></i> ${esc(benefit)}</li>`).join("")}
         </ul>
         <button class="btn btn-primary btn-block" data-action="subscribe" data-pkg="${esc(p.name)}" data-price="${esc(p.price)}" data-days="${esc(p.days)}">
-          <i class="fa-solid fa-crown"></i> Get ${esc(p.name)}
+          <i class="fa-solid fa-crown"></i> Choose ${esc(p.name)}
         </button>
       </div>
     `).join("")}
   </div>
   <p style="color:var(--muted);font-size:12.5px;margin-top:14px;text-align:center">
-    M-Pesa checkout is unavailable until the payment service is deployed and configured.
+    Pay securely with M-Pesa${cryptoEnabled ? " or cryptocurrency" : ""}. VIP access starts only after payment verification.
   </p>`;
 }
 
@@ -1706,7 +1878,7 @@ function viewCategory(key) {
         ${sectionHead("VIP Results History", "fa-chart-line", "See our settled VIP picks")}
         ${(() => {
           const hist = state.predictions.filter(p => p.vip && ["won", "lost", "void"].includes((p.status || "").toLowerCase())).slice(0, 6);
-          return hist.length ? `<div class="match-grid">${hist.map(matchCard).join("")}</div>`
+          return hist.length ? predictionDocuments(hist)
             : emptyState("No VIP results yet", "Settled VIP tips will appear here.", "fa-chart-line");
         })()}
       </section>`;
@@ -1762,34 +1934,11 @@ function viewCategory(key) {
     </div>
   </div>`;
 
-  let predictionsHtml;
-  if (key === "free" && list.length) {
-    const groups = new Map();
-    list.forEach(p => {
-      const kickoff = toDate(p.kickoff);
-      const dateKey = kickoff ? localISO(kickoff) : "undated";
-      if (!groups.has(dateKey)) groups.set(dateKey, { kickoff, predictions: [] });
-      groups.get(dateKey).predictions.push(p);
-    });
-    predictionsHtml = [...groups.entries()].map(([dateKey, group]) => {
-      const heading = dateKey === "undated"
-        ? "Free Predictions"
-        : `${fmtDate(group.kickoff, { weekday: "long" })}'s Free Predictions`;
-      const dateLabel = dateKey === "undated"
-        ? "Date not set"
-        : fmtDate(group.kickoff, { day: "numeric", month: "long", year: "numeric" });
-      return `<section class="section">
-        ${sectionHead(heading, "fa-calendar-day", `${dateLabel} · ${group.predictions.length} prediction${group.predictions.length === 1 ? "" : "s"}`)}
-        <div class="match-grid">${group.predictions.map(matchCard).join("")}</div>
-      </section>`;
-    }).join("");
-  } else {
-    predictionsHtml = list.length
-      ? `<div class="match-grid">${list.map(matchCard).join("")}</div>`
-      : hasPredictionErrors()
-        ? predictionsUnavailable()
-        : emptyState("No predictions found", "Try adjusting your filters or check back later.", "fa-magnifying-glass");
-  }
+  const predictionsHtml = list.length
+    ? predictionDocuments(list)
+    : hasPredictionErrors()
+      ? predictionsUnavailable()
+      : emptyState("No predictions found", "Try adjusting your filters or check back later.", "fa-magnifying-glass");
 
   return `<section class="section">
     ${sectionHead(meta.name, meta.icon, `${list.length} prediction${list.length === 1 ? "" : "s"} found`)}
@@ -1851,7 +2000,7 @@ function viewResults() {
     ${chart}
     ${sectionHead("Settled Predictions", "fa-list-check", `${settled.length} settled`) }
     ${settled.length
-      ? `<div class="match-grid">${settled.slice(0, 40).map(matchCard).join("")}</div>`
+      ? predictionDocuments(settled.slice(0, 40))
       : emptyState("No settled results yet", "Results will appear here once predictions are settled.", "fa-chart-line")}
   </section>`;
 }
@@ -1930,6 +2079,7 @@ function viewDashboard() {
   if (!state.user) return viewAuth("login");
   const u = state.user;
   const ud = state.userDoc || {};
+  const vipData = state.userVip.uid === u.uid ? state.userVip.data : null;
   const vipUntil = toDate(ud.vipUntil);
   const isVip = state.isVip;
   return `<section class="section">
@@ -1956,7 +2106,10 @@ function viewDashboard() {
           ? `<div style="display:flex;align-items:center;gap:12px;margin-bottom:14px">
               <span class="tag tag-vip" style="font-size:12px;padding:7px 12px"><i class="fa-solid fa-crown"></i> VIP ACTIVE</span>
             </div>
+            <p style="color:var(--muted);font-size:13.5px;margin-bottom:8px">Package: <b style="color:var(--text)">${esc(vipData?.package || ud.vipPlan || "VIP")}</b></p>
+            <p style="color:var(--muted);font-size:13.5px;margin-bottom:8px">Started: <b style="color:var(--text)">${esc(vipData?.startDate ? fmtDate(toDate(vipData.startDate), { day: "2-digit", month: "long", year: "numeric" }) : "—")}</b></p>
             <p style="color:var(--muted);font-size:13.5px;margin-bottom:14px">Your VIP membership is active until <b style="color:var(--green)">${esc(fmtDate(vipUntil, { day: "2-digit", month: "long", year: "numeric" }))}</b>.</p>
+            <p style="color:var(--muted);font-size:13.5px;margin-bottom:14px">Remaining: <b style="color:var(--green)">${vipData ? esc(formatRemaining(vipData.remainingSeconds)) : "Loading…"}</b></p>
             <a href="#/cat/vip" class="btn btn-primary btn-block"><i class="fa-solid fa-crown"></i> Access VIP Tips</a>`
           : `<p style="color:var(--muted);font-size:13.5px;margin-bottom:14px">You are on the <b>Free</b> plan. Upgrade to VIP to unlock premium predictions.</p>
             <a href="#/cat/vip" class="btn btn-primary btn-block"><i class="fa-solid fa-crown"></i> Upgrade to VIP</a>`}
@@ -1970,7 +2123,32 @@ function viewDashboard() {
         </div>
       </div>
     </div>
+    <div class="chart-card" style="margin-top:18px">
+      <h3><i class="fa-solid fa-receipt"></i> Payment history</h3>
+      ${state.userVip.loading && !vipData
+        ? '<p style="color:var(--muted)">Loading payment history…</p>'
+        : vipData?.payments?.length
+          ? `<div class="table-wrap"><table><thead><tr><th>Date</th><th>Package</th><th>Method</th><th>Amount</th><th>Reference / hash</th><th>Status</th></tr></thead><tbody>
+            ${vipData.payments.map(p => `<tr>
+              <td>${esc(p.createdAt ? fmtDate(toDate(p.createdAt), { day: "2-digit", month: "short", year: "numeric" }) : "—")}</td>
+              <td>${esc(p.plan)}</td><td>${esc(p.paymentMethod === "CRYPTO" ? "Cryptocurrency" : "PayHero")}</td>
+              <td>${p.paymentMethod === "CRYPTO" ? `${esc(p.amountCrypto)} ${esc(p.currency)} <small>(${esc(p.amountKsh)} KSh)</small>` : `KSh ${esc(p.amountKsh)}`}</td>
+              <td style="max-width:200px;overflow-wrap:anywhere">${esc(p.transactionHash || p.transactionReference || p.reference)}</td>
+              <td>${esc(p.status)}${p.status === "PENDING_PROOF" ? ` <button class="btn btn-ghost btn-sm" data-action="renew-crypto" data-ref="${esc(p.reference)}" data-plan="${esc(p.plan)}">Continue</button>` : ""}</td>
+            </tr>`).join("")}
+          </tbody></table></div>`
+          : '<p style="color:var(--muted)">No payment records yet.</p>'}
+      <a href="#/cat/vip" class="btn btn-ghost btn-sm" style="margin-top:12px"><i class="fa-solid fa-rotate"></i> Renew VIP</a>
+    </div>
   </section>`;
+}
+
+function formatRemaining(seconds) {
+  const safe = Math.max(0, Number(seconds) || 0);
+  const days = Math.floor(safe / 86400);
+  const hours = Math.floor((safe % 86400) / 3600);
+  const minutes = Math.floor((safe % 3600) / 60);
+  return [days ? `${days}d` : "", hours ? `${hours}h` : "", `${minutes}m`].filter(Boolean).join(" ");
 }
 
 /* =====================================================================
@@ -2088,13 +2266,17 @@ function viewAdmin() {
       <button class="admin-tab ${state.adminTab === "predictions" ? "active" : ""}" data-action="admin-tab" data-tab="predictions"><i class="fa-solid fa-futbol"></i> Predictions</button>
       <button class="admin-tab ${state.adminTab === "accumulators" ? "active" : ""}" data-action="admin-tab" data-tab="accumulators"><i class="fa-solid fa-layer-group"></i> Accumulators</button>
       <button class="admin-tab ${state.adminTab === "users" ? "active" : ""}" data-action="admin-tab" data-tab="users"><i class="fa-solid fa-users"></i> Users</button>
+      <button class="admin-tab ${state.adminTab === "vip" ? "active" : ""}" data-action="admin-tab" data-tab="vip"><i class="fa-solid fa-crown"></i> VIP &amp; Payments</button>
       <button class="admin-tab ${state.adminTab === "settings" ? "active" : ""}" data-action="admin-tab" data-tab="settings"><i class="fa-solid fa-gear"></i> Settings</button>
+      <button class="admin-tab ${state.adminTab === "appearance" ? "active" : ""}" data-action="admin-tab" data-tab="appearance"><i class="fa-solid fa-palette"></i> Prediction Appearance</button>
     </div>`;
 
   let content = "";
   if (state.adminTab === "predictions") content = adminPredictions();
   else if (state.adminTab === "accumulators") content = adminAccumulators();
   else if (state.adminTab === "users") content = adminUsers();
+  else if (state.adminTab === "vip") content = adminVipManagement();
+  else if (state.adminTab === "appearance") content = adminPredictionAppearance();
   else content = adminSettings();
 
   return `<section class="section">
@@ -2217,11 +2399,8 @@ function adminUsers() {
 
 function adminSettings() {
   const s = state.settings || {};
-  const pkgs = Array.isArray(s.packages) && s.packages.length ? s.packages : [
-    { name: "Weekly", price: 300, days: 7 },
-    { name: "Monthly", price: 1000, days: 30 },
-    { name: "Quarterly", price: 2500, days: 90 }
-  ];
+  const pkgs = vipPackagesFromSettings(s);
+  const currencies = Array.isArray(s.cryptoCurrencies) ? s.cryptoCurrencies : [];
   return `<form id="settingsForm" style="max-width:760px;display:flex;flex-direction:column;gap:16px">
     <div class="chart-card">
       <h3><i class="fa-solid fa-bullhorn"></i> Homepage Announcement</h3>
@@ -2258,14 +2437,308 @@ function adminSettings() {
             <div class="field"><label>Name</label><input type="text" class="pkg-name" value="${esc(p.name)}"></div>
             <div class="field"><label>Price (KES)</label><input type="number" class="pkg-price" value="${esc(p.price)}"></div>
             <div class="field"><label>Duration (days)</label><input type="number" class="pkg-days" value="${esc(p.days)}"></div>
+            <div class="field"><label>Benefits (comma-separated)</label><input type="text" class="pkg-benefits" value="${esc((p.benefits || []).join(", "))}"></div>
+            <label class="check-row"><input type="checkbox" class="pkg-active" ${p.active !== false ? "checked" : ""}> Available</label>
+            <label class="check-row"><input type="checkbox" class="pkg-recommended" ${p.recommended ? "checked" : ""}> Recommended</label>
             <div class="field" style="justify-content:flex-end"><button type="button" class="btn btn-danger btn-sm" data-action="remove-pkg" data-idx="${i}"><i class="fa-solid fa-trash"></i> Remove</button></div>
           </div>
         `).join("")}
       </div>
       <button type="button" class="btn btn-ghost btn-sm" data-action="add-pkg" style="margin-top:10px"><i class="fa-solid fa-plus"></i> Add package</button>
     </div>
+    <div class="chart-card">
+      <h3><i class="fa-brands fa-bitcoin"></i> Cryptocurrency payment options</h3>
+      <p style="color:var(--muted);font-size:13px;margin-bottom:12px">Configure public receiving addresses and KSh-per-coin exchange rates. No private keys are used or stored.</p>
+      <div id="cryptoRows" style="display:flex;flex-direction:column;gap:12px">
+        ${currencies.map((c, i) => `
+          <div data-crypto-row="${i}" style="background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:12px;display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px">
+            <div class="field"><label>ID</label><input class="crypto-id" value="${esc(c.id || "")}" placeholder="bitcoin"></div>
+            <div class="field"><label>Name</label><input class="crypto-name" value="${esc(c.name || "")}" placeholder="Bitcoin"></div>
+            <div class="field"><label>Network</label><input class="crypto-network" value="${esc(c.network || "")}" placeholder="Bitcoin mainnet"></div>
+            <div class="field"><label>Exchange rate (KSh per coin)</label><input type="number" min="0" step="any" class="crypto-rate" value="${esc(c.rateKsh || "")}"></div>
+            <div class="field"><label>Wallet address</label><input class="crypto-wallet" value="${esc(c.walletAddress || "")}" autocomplete="off"></div>
+            <div class="field"><label>Amount decimals</label><input type="number" min="0" max="18" class="crypto-decimals" value="${esc(c.decimals ?? 8)}"></div>
+            <div class="field"><label>Minimum confirmations</label><input type="number" min="0" class="crypto-confirmations" value="${esc(c.minConfirmations ?? 0)}"></div>
+            <div class="field"><label>Payment instructions</label><textarea class="crypto-instructions">${esc(c.instructions || "")}</textarea></div>
+            <label class="check-row"><input type="checkbox" class="crypto-enabled" ${c.enabled ? "checked" : ""}> Enabled</label>
+            <button type="button" class="btn btn-danger btn-sm" data-action="remove-currency"><i class="fa-solid fa-trash"></i> Remove currency</button>
+          </div>`).join("")}
+      </div>
+      <button type="button" class="btn btn-ghost btn-sm" data-action="add-currency" style="margin-top:10px"><i class="fa-solid fa-plus"></i> Add cryptocurrency</button>
+    </div>
     <button type="submit" class="btn btn-primary" id="saveSettings"><i class="fa-solid fa-floppy-disk"></i> Save Settings</button>
   </form>`;
+}
+
+function adminVipManagement() {
+  const data = state.adminVip;
+  if (data.loading) return `<div class="chart-card"><p style="color:var(--muted)">Loading VIP management…</p></div>`;
+  if (data.error && !data.settings) {
+    return `<div class="chart-card"><p style="color:#fca5a5;margin-bottom:12px">${esc(data.error)}</p><button class="btn btn-primary" data-action="refresh-vip">Retry</button></div>`;
+  }
+  const stats = data.analytics || {};
+  const visiblePayments = (data.payments || []).filter(payment =>
+    !data.statusFilter || payment.status === data.statusFilter
+  );
+  const visibleSubscribers = (data.subscribers || []).filter(user =>
+    !data.subscriberFilter || user.status === data.subscriberFilter
+  );
+  const eventLabels = {
+    payhero_paid: "Successful PayHero payment",
+    crypto_submitted: "Crypto payment submitted",
+    crypto_approved: "Crypto payment approved",
+    crypto_rejected: "Crypto payment rejected",
+    payment_attention: "Payment needs attention",
+    renewal: "VIP renewal"
+  };
+  const whatsapp = data.settings?.whatsapp || { recipientNumber: "", enabled: false, events: {} };
+  return `<div style="display:flex;justify-content:flex-end;margin-bottom:12px">
+      <button class="btn btn-ghost btn-sm" data-action="refresh-vip"><i class="fa-solid fa-rotate"></i> Refresh</button>
+      <button class="btn btn-ghost btn-sm" data-action="admin-tab" data-tab="settings" style="margin-left:8px"><i class="fa-solid fa-gear"></i> Packages &amp; crypto settings</button>
+    </div>
+    ${data.error ? `<div class="chart-card" style="margin-bottom:14px;color:#fca5a5">${esc(data.error)}</div>` : ""}
+    <h3 style="margin:12px 0">VIP Management — Revenue and subscribers</h3>
+    <div class="admin-stats">
+      <div class="stat-card won"><div class="stat-value">KSh ${esc(stats.totalRevenueKsh || 0)}</div><div class="stat-label">Total revenue</div></div>
+      <div class="stat-card"><div class="stat-value">KSh ${esc(stats.payheroRevenueKsh || 0)}</div><div class="stat-label">PayHero</div></div>
+      <div class="stat-card"><div class="stat-value">KSh ${esc(stats.cryptoRevenueKsh || 0)}</div><div class="stat-label">Crypto KSh equivalent</div></div>
+      <div class="stat-card"><div class="stat-value">${esc(stats.activeSubscribers || 0)}</div><div class="stat-label">Active VIP subscribers</div></div>
+      <div class="stat-card"><div class="stat-value">${(data.subscribers || []).filter(user => user.status === "EXPIRED").length}</div><div class="stat-label">Expired VIP subscribers</div></div>
+      <div class="stat-card pending"><div class="stat-value">${esc(stats.pendingPayments || 0)}</div><div class="stat-label">Pending payments</div></div>
+      <div class="stat-card lost"><div class="stat-value">${esc(stats.failedPayments || 0)} / ${esc(stats.rejectedPayments || 0)}</div><div class="stat-label">Failed / rejected</div></div>
+    </div>
+    <div class="chart-card" style="margin-bottom:16px">
+      <h3><i class="fa-solid fa-chart-column"></i> Revenue analytics</h3>
+      <div class="form-grid">
+        <div class="check-row">Last 24 hours: <b>KSh ${esc(stats.dailyRevenueKsh || 0)}</b></div>
+        <div class="check-row">Last 7 days: <b>KSh ${esc(stats.weeklyRevenueKsh || 0)}</b></div>
+        <div class="check-row">Last 30 days: <b>KSh ${esc(stats.monthlyRevenueKsh || 0)}</b></div>
+        <div class="check-row">Most popular package: <b>${esc(stats.mostPopularPackage || "—")}</b></div>
+      </div>
+      ${stats.cryptoRevenue && Object.keys(stats.cryptoRevenue).length
+        ? `<p style="color:var(--muted);font-size:13px;margin-top:12px">Crypto units: ${Object.entries(stats.cryptoRevenue).map(([currency, amount]) => `${esc(amount)} ${esc(currency)}`).join(" · ")}</p>`
+        : ""}
+    </div>
+    <div class="chart-card" style="margin-bottom:16px">
+      <h3><i class="fa-solid fa-file-invoice-dollar"></i> Payment management</h3>
+      <form id="adminPaymentSearchForm" style="display:flex;gap:8px;flex-wrap:wrap;margin:12px 0">
+        <input id="adminPaymentSearch" type="search" value="${esc(data.searchFilter || "")}" placeholder="Search customer, email, phone, reference or hash" style="flex:1;min-width:220px">
+        <button class="btn btn-ghost" type="submit">Search payments</button>
+      </form>
+      <div class="field" style="max-width:280px;margin:12px 0">
+        <label for="adminPaymentStatus">Filter by status</label>
+        <select id="adminPaymentStatus">
+          ${["", "PENDING", "PENDING_PROOF", "PENDING_VERIFY", "PAID", "APPROVED", "REJECTED", "FAILED"].map(status =>
+            `<option value="${status}" ${(data.statusFilter || "") === status ? "selected" : ""}>${status || "All payments"}</option>`
+          ).join("")}
+        </select>
+      </div>
+      ${visiblePayments.length ? `<div class="table-wrap"><table><thead><tr><th>Customer</th><th>Package / amount</th><th>Method / network</th><th>Hash / reference</th><th>Submitted</th><th>Status</th><th>Review</th></tr></thead><tbody>
+        ${visiblePayments.map(payment => `<tr id="payment-row-${esc(payment.reference)}">
+          <td>${esc(payment.customerName || "Customer")}<br><small>${esc([payment.email, payment.phone].filter(Boolean).join(" · "))}</small></td>
+          <td>${esc(payment.plan)}<br><b>${payment.paymentMethod === "CRYPTO" ? `${esc(payment.amountCrypto)} ${esc(payment.currency)} (${esc(payment.amountKsh)} KSh)` : `KSh ${esc(payment.amountKsh)}`}</b></td>
+          <td>${payment.paymentMethod === "CRYPTO" ? `Crypto · ${esc(payment.network)}<br><small>Wallet: ${esc(payment.walletAddress)}<br>Confirmations required: ${esc(payment.minConfirmations)}</small>` : "PayHero"}</td>
+          <td style="max-width:180px;overflow-wrap:anywhere">${esc(payment.transactionHash || payment.transactionReference || payment.reference)}<br><small>${esc(payment.reference)}</small></td>
+          <td>${esc(payment.cryptoSubmittedAt || payment.createdAt ? fmtDate(toDate(payment.cryptoSubmittedAt || payment.createdAt), { day: "2-digit", month: "short", year: "numeric" }) : "—")}</td>
+          <td>${esc(payment.status)}<br><small>${esc(payment.notificationStatus || "")}${payment.notificationError ? ` · ${esc(payment.notificationError)}` : ""}</small></td>
+          <td><div style="display:flex;gap:6px;flex-wrap:wrap">
+            ${payment.cryptoProofPath ? `<button class="btn btn-ghost btn-sm" data-action="payment-proof" data-id="${esc(payment.reference)}">View proof</button>` : ""}
+            ${payment.paymentMethod === "CRYPTO" && ["PENDING_PROOF", "PENDING_VERIFY"].includes(payment.status) ? `
+              ${payment.status === "PENDING_VERIFY" ? `<button class="btn btn-primary btn-sm" data-action="payment-decision" data-id="${esc(payment.reference)}" data-decision="approve">Approve</button>` : ""}
+              <button class="btn btn-danger btn-sm" data-action="payment-decision" data-id="${esc(payment.reference)}" data-decision="reject">Reject</button>
+              <button class="btn btn-ghost btn-sm" data-action="payment-decision" data-id="${esc(payment.reference)}" data-decision="request_screenshot">Request screenshot</button>
+              <button class="btn btn-ghost btn-sm" data-action="payment-decision" data-id="${esc(payment.reference)}" data-decision="pending">Mark pending</button>` : ""}
+          </div>
+          ${payment.internalNote ? `<small>Note: ${esc(payment.internalNote)}</small>` : ""}</td>
+        </tr>`).join("")}
+      </tbody></table></div>` : '<p style="color:var(--muted)">No payments match this filter.</p>'}
+    </div>
+    <div class="chart-card" style="margin-bottom:16px">
+      <h3><i class="fa-solid fa-users"></i> VIP subscribers</h3>
+      <div class="field" style="max-width:240px;margin:12px 0">
+        <label for="adminSubscriberStatus">Subscriber status</label>
+        <select id="adminSubscriberStatus">
+          ${["", "ACTIVE", "EXPIRED"].map(status => `<option value="${status}" ${(data.subscriberFilter || "") === status ? "selected" : ""}>${status || "All subscribers"}</option>`).join("")}
+        </select>
+      </div>
+      ${visibleSubscribers.length ? `<div class="table-wrap"><table><thead><tr><th>Customer</th><th>Package</th><th>Access started</th><th>Expires</th><th>Status</th><th>Action</th></tr></thead><tbody>
+        ${visibleSubscribers.map(user => `<tr>
+          <td>${esc(user.name || user.email || user.uid)}<br><small>${esc(user.email || "")}</small></td>
+          <td>${esc(user.package || "VIP")}</td>
+          <td>${esc(user.startDate ? fmtDate(toDate(user.startDate)) : "—")}</td>
+          <td>${esc(fmtDate(toDate(user.expiryDate), { day: "2-digit", month: "short", year: "numeric" }))}</td>
+          <td>${esc(user.status)}</td>
+          <td><button class="btn btn-ghost btn-sm" data-action="admin-set-vip" data-id="${esc(user.uid)}">Extend</button></td>
+        </tr>`).join("")}
+      </tbody></table></div>` : '<p style="color:var(--muted)">No VIP subscriptions recorded.</p>'}
+    </div>
+    <form id="whatsappSettingsForm" class="chart-card" style="margin-bottom:16px">
+      <h3><i class="fa-brands fa-whatsapp"></i> Private WhatsApp notifications</h3>
+      <p style="color:var(--muted);font-size:13px;margin:8px 0 14px">This private destination is stored only in the backend admin settings and is never included in public site settings.</p>
+      <div class="field"><label for="whatsappRecipient">Administrator WhatsApp number (international format)</label><input id="whatsappRecipient" type="tel" value="${esc(whatsapp.recipientNumber || "")}" placeholder="+2547XXXXXXXX" autocomplete="off"></div>
+      <label class="check-row" style="margin:12px 0"><input id="whatsappEnabled" type="checkbox" ${whatsapp.enabled ? "checked" : ""}> Enable notifications</label>
+      <div class="form-grid">${Object.entries(eventLabels).map(([key, label]) =>
+        `<label class="check-row"><input type="checkbox" class="whatsapp-event" data-event="${key}" ${whatsapp.events?.[key] ? "checked" : ""}> ${esc(label)}</label>`
+      ).join("")}</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px">
+        <button class="btn btn-primary" type="submit">Save WhatsApp settings</button>
+        <button class="btn btn-ghost" type="button" data-action="whatsapp-test">Send test notification</button>
+      </div>
+      <div id="whatsappDeliveryStatus" role="status" style="margin-top:8px;color:var(--muted)"></div>
+    </form>`;
+}
+
+function adminPredictionAppearance() {
+  const appearance = normalizePredictionAppearance(state.settings.predictionAppearance);
+  const previewPredictions = state.predictions.filter(isPublished)
+    .sort((a, b) => (toDate(a.kickoff) || 0) - (toDate(b.kickoff) || 0))
+    .slice(0, 6);
+  return `<form id="appearanceForm" style="max-width:900px;display:flex;flex-direction:column;gap:16px">
+    <div class="chart-card">
+      <h3><i class="fa-solid fa-palette"></i> PREDICTION APPEARANCE SETTINGS</h3>
+      <div class="form-grid" style="margin-top:14px">
+        <div class="field full">
+          <label for="appearanceBackgroundFile">Background image (JPG, PNG or WebP)</label>
+          <input type="file" id="appearanceBackgroundFile" accept="image/jpeg,image/png,image/webp">
+          <small>Images up to 5 MB. Uploads are stored in Firebase Storage and become public after saving.</small>
+        </div>
+        <label class="check-row full"><input type="checkbox" id="appearanceRemoveImage"> Remove the current background image when saved</label>
+        <div class="field"><label for="appearanceBackgroundColor">Background colour</label>
+          <input type="color" id="appearanceBackgroundColor" value="${esc(appearance.backgroundColor)}"></div>
+        <div class="field"><label for="appearanceTexture">Paper texture</label>
+          <select id="appearanceTexture">
+            <option value="cream" ${appearance.texture === "cream" ? "selected" : ""}>Cream paper</option>
+            <option value="none" ${appearance.texture === "none" ? "selected" : ""}>No texture</option>
+          </select></div>
+        <div class="field"><label for="appearanceTextColor">Prediction text colour</label>
+          <input type="color" id="appearanceTextColor" value="${esc(appearance.textColor)}"></div>
+        <div class="field"><label for="appearanceDateColor">Date colour</label>
+          <input type="color" id="appearanceDateColor" value="${esc(appearance.dateColor)}"></div>
+        <div class="field"><label for="appearanceFontSize">Font size (14–48 px)</label>
+          <input type="number" id="appearanceFontSize" min="14" max="48" step="1" required value="${esc(appearance.fontSize)}"></div>
+        <div class="field"><label for="appearanceFontFamily">Font family</label>
+          <select id="appearanceFontFamily">
+            <option value="serif" ${appearance.fontFamily === "serif" ? "selected" : ""}>Serif (reference style)</option>
+            <option value="sans" ${appearance.fontFamily === "sans" ? "selected" : ""}>Sans serif</option>
+            <option value="mono" ${appearance.fontFamily === "mono" ? "selected" : ""}>Monospace</option>
+          </select></div>
+        <label class="check-row"><input type="checkbox" id="appearanceBold" ${appearance.bold ? "checked" : ""}> Bold text</label>
+        <label class="check-row"><input type="checkbox" id="appearanceItalic" ${appearance.italic ? "checked" : ""}> Italic text</label>
+        <div class="field"><label for="appearanceLineSpacing">Line spacing</label>
+          <input type="number" id="appearanceLineSpacing" min="1" max="2.5" step="0.1" required value="${esc(appearance.lineSpacing)}"></div>
+        <div class="field"><label for="appearanceTextAlign">Text alignment</label>
+          <select id="appearanceTextAlign">
+            <option value="left" ${appearance.textAlign === "left" ? "selected" : ""}>Left</option>
+            <option value="center" ${appearance.textAlign === "center" ? "selected" : ""}>Center</option>
+            <option value="right" ${appearance.textAlign === "right" ? "selected" : ""}>Right</option>
+          </select></div>
+        <label class="check-row full"><input type="checkbox" id="appearanceDateUnderline" ${appearance.dateUnderline ? "checked" : ""}> Underline the date</label>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px">
+        <button type="button" class="btn btn-ghost" data-action="restore-appearance"><i class="fa-solid fa-rotate-left"></i> Restore default cream paper</button>
+      </div>
+    </div>
+    <div class="chart-card">
+      <h3><i class="fa-regular fa-eye"></i> Live preview</h3>
+      <p style="color:var(--muted);font-size:12.5px;margin:6px 0 14px">Preview uses current published predictions and updates as you change these settings.</p>
+      <div id="appearancePreview" class="appearance-preview">${predictionDocuments(previewPredictions)}</div>
+    </div>
+    <button type="submit" class="btn btn-primary" id="saveAppearance"><i class="fa-solid fa-floppy-disk"></i> Save and apply appearance</button>
+  </form>`;
+}
+
+function predictionAppearanceFromForm() {
+  const appearance = normalizePredictionAppearance(state.settings.predictionAppearance);
+  appearance.backgroundColor = $("#appearanceBackgroundColor").value;
+  appearance.texture = $("#appearanceTexture").value;
+  appearance.textColor = $("#appearanceTextColor").value;
+  appearance.dateColor = $("#appearanceDateColor").value;
+  appearance.fontSize = Number($("#appearanceFontSize").value);
+  appearance.fontFamily = $("#appearanceFontFamily").value;
+  appearance.bold = $("#appearanceBold").checked;
+  appearance.italic = $("#appearanceItalic").checked;
+  appearance.lineSpacing = Number($("#appearanceLineSpacing").value);
+  appearance.textAlign = $("#appearanceTextAlign").value;
+  appearance.dateUnderline = $("#appearanceDateUnderline").checked;
+  if ($("#appearanceRemoveImage").checked) {
+    appearance.backgroundImage = "";
+    appearance.backgroundStoragePath = "";
+  }
+  return normalizePredictionAppearance(appearance);
+}
+
+function updateAppearancePreview() {
+  const preview = $("#appearancePreview");
+  if (!preview) return;
+  const predictions = state.predictions.filter(isPublished)
+    .sort((a, b) => (toDate(a.kickoff) || 0) - (toDate(b.kickoff) || 0))
+    .slice(0, 6);
+  const file = $("#appearanceBackgroundFile")?.files?.[0];
+  const imageOverride = file
+    ? appearancePreviewUrl
+    : $("#appearanceRemoveImage").checked ? "" : null;
+  preview.innerHTML = predictionDocuments(predictions, predictionAppearanceFromForm(), imageOverride);
+}
+
+async function savePredictionAppearance() {
+  const fileInput = $("#appearanceBackgroundFile");
+  const file = fileInput.files[0];
+  if (file && !["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
+    toast("Choose a JPG, PNG, or WebP image.", "error");
+    return;
+  }
+  if (file && file.size > MAX_PREDICTION_BACKGROUND_SIZE) {
+    toast("Background images must be 5 MB or smaller.", "error");
+    return;
+  }
+
+  const button = $("#saveAppearance");
+  const previous = normalizePredictionAppearance(state.settings.predictionAppearance);
+  const appearance = predictionAppearanceFromForm();
+  let uploadedPath = "";
+  button.disabled = true;
+  button.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Saving appearance…';
+  try {
+    if (file) {
+      const extension = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp" }[file.type];
+      uploadedPath = `prediction-backgrounds/${state.user.uid}/${Date.now()}-${Math.random().toString(36).slice(2)}.${extension}`;
+      const backgroundRef = storageRef(getStorage(app), uploadedPath);
+      await uploadBytes(backgroundRef, file, { contentType: file.type });
+      appearance.backgroundImage = await getDownloadURL(backgroundRef);
+      appearance.backgroundStoragePath = uploadedPath;
+    }
+
+    await setDoc(doc(db, "settings", "site"), {
+      predictionAppearance: appearance,
+      updatedAt: serverTimestamp()
+    }, { merge: true });
+
+    if (previous.backgroundStoragePath && previous.backgroundStoragePath !== appearance.backgroundStoragePath) {
+      try {
+        await deleteObject(storageRef(getStorage(app), previous.backgroundStoragePath));
+      } catch (err) {
+        console.error("Could not remove the previous prediction background:", err);
+        toast("Appearance saved, but the previous background could not be removed from storage.", "error");
+      }
+    }
+    if (appearancePreviewUrl) URL.revokeObjectURL(appearancePreviewUrl);
+    appearancePreviewUrl = "";
+    fileInput.value = "";
+    toast("Prediction appearance saved and applied.", "success");
+  } catch (err) {
+    if (uploadedPath) {
+      try {
+        await deleteObject(storageRef(getStorage(app), uploadedPath));
+      } catch (cleanupError) {
+        console.error("Could not remove an unsaved prediction background:", cleanupError);
+      }
+    }
+    console.error("Could not save prediction appearance:", err);
+    toast("Could not save appearance: " + err.message, "error");
+  } finally {
+    button.disabled = false;
+    button.innerHTML = '<i class="fa-solid fa-floppy-disk"></i> Save and apply appearance';
+  }
 }
 
 /* =====================================================================
@@ -2654,6 +3127,8 @@ function openAccaModal(id) {
    SUBSCRIBE FLOW (PayHero checkout UI)
    ===================================================================== */
 function openSubscribeModal(pkg, price, days) {
+  const currencies = (Array.isArray(state.settings.cryptoCurrencies) ? state.settings.cryptoCurrencies : [])
+    .filter(currency => currency && currency.enabled === true && currency.id && currency.network);
   openModal(`
     <div class="modal-head">
       <h3><i class="fa-solid fa-crown" style="color:#fcd34d"></i> Get ${esc(pkg)} VIP</h3>
@@ -2662,22 +3137,73 @@ function openSubscribeModal(pkg, price, days) {
     <div class="modal-body">
       <div class="mc-pred" style="margin-bottom:16px">
         <div><div class="p-label">Package</div><div class="p-value">${esc(pkg)} — ${esc(days)} days</div></div>
-        <div class="mc-odds"><div class="o-val">KES ${esc(price)}</div><div class="o-label">Total</div></div>
+        <div class="mc-odds"><div class="o-val">KSh ${esc(price)}</div><div class="o-label">Total</div></div>
       </div>
-      <label for="vipPhone" style="display:block;font-size:13px;font-weight:800;margin-bottom:8px">M-Pesa phone number</label>
-      <input id="vipPhone" type="tel" inputmode="numeric" autocomplete="tel" maxlength="13"
-        placeholder="07XXXXXXXX or 2547XXXXXXXX"
-        style="display:block;width:100%;box-sizing:border-box;background:var(--bg3);color:var(--text);border:1px solid var(--border);border-radius:10px;padding:15px;font-size:18px;letter-spacing:.5px;outline:none" />
-      <p style="color:var(--muted);font-size:12px;line-height:1.6;margin-top:9px">Enter the number that should receive the M-Pesa payment request. Your phone will prompt you to enter your M-Pesa PIN after checkout is connected.</p>
+      <div class="chart-card" style="margin-bottom:12px">
+        <h3><i class="fa-solid fa-mobile-screen-button"></i> PayHero · M-Pesa</h3>
+        <label for="vipPhone" style="display:block;font-size:13px;font-weight:800;margin:8px 0">M-Pesa phone number</label>
+        <input id="vipPhone" type="tel" inputmode="numeric" autocomplete="tel" maxlength="16"
+          placeholder="07XXXXXXXX or +2547XXXXXXXX"
+          style="display:block;width:100%;box-sizing:border-box;background:var(--bg3);color:var(--text);border:1px solid var(--border);border-radius:10px;padding:13px;font-size:17px" />
+        <p style="color:var(--muted);font-size:12px;line-height:1.6;margin-top:8px">Your phone will receive an official M-Pesa prompt. Never share your M-Pesa PIN.</p>
+        <button class="btn btn-primary btn-block" id="vipPayButton" type="button" style="margin-top:12px" data-action="vip-pay" data-pkg="${esc(pkg)}">
+          <i class="fa-solid fa-mobile-screen-button"></i> Pay with M-Pesa
+        </button>
+      </div>
+      ${currencies.length ? `<div class="chart-card">
+        <h3><i class="fa-brands fa-bitcoin"></i> Cryptocurrency · International</h3>
+        <div class="field" style="margin-top:10px"><label for="cryptoCurrency">Currency and network</label>
+          <select id="cryptoCurrency">${currencies.map(currency => `<option value="${esc(currency.id)}">${esc(currency.name || currency.id)} · ${esc(currency.network)}</option>`).join("")}</select>
+        </div>
+        <button class="btn btn-ghost btn-block" type="button" data-action="crypto-intent" data-pkg="${esc(pkg)}" style="margin-top:12px">
+          <i class="fa-brands fa-bitcoin"></i> Continue with cryptocurrency
+        </button>
+      </div>` : ""}
       <div id="vipPaymentMessage" role="status" style="display:none;margin-top:12px;padding:11px;border-radius:9px;background:var(--bg3);font-size:13px"></div>
-      <button class="btn btn-primary btn-block" id="vipPayButton" type="button" style="margin-top:16px" data-action="vip-pay" data-pkg="${esc(pkg)}" data-price="${esc(price)}" data-days="${esc(days)}">
-        <i class="fa-solid fa-mobile-screen-button"></i> Continue to M-Pesa
-      </button>
-      <p style="color:var(--muted);font-size:11.5px;margin-top:10px;text-align:center">Secure payment is processed by PayHero. Never share your M-Pesa PIN.</p>
     </div>
     <div class="modal-foot"><button class="btn btn-ghost" data-action="modal-close">Close</button></div>`);
-  // Focus the field after the modal is inserted; inputmode=numeric opens Android's number keyboard.
   requestAnimationFrame(() => document.getElementById("vipPhone")?.focus());
+}
+
+function openCryptoPaymentModal(payment) {
+  openModal(`
+    <div class="modal-head">
+      <h3><i class="fa-brands fa-bitcoin" style="color:#fcd34d"></i> Cryptocurrency payment</h3>
+      <button class="modal-close" data-action="modal-close"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <div class="modal-body">
+      <div class="chart-card" style="text-align:center;margin-bottom:14px">
+        <h3>${esc(payment.plan || "VIP")} · ${esc(payment.network)}</h3>
+        <p style="font-size:20px;font-weight:800;margin:10px 0">${esc(payment.amountCrypto)} ${esc(payment.currency)}</p>
+        <p style="color:var(--muted)">KSh ${esc(payment.amountKsh)} equivalent</p>
+        <img src="${esc(payment.qrSvg)}" alt="QR code for receiving wallet" width="180" height="180" style="max-width:100%;background:#fff;padding:8px;border-radius:8px">
+      </div>
+      <label for="cryptoWalletAddress" style="font-size:13px;font-weight:800">Send to this public wallet address</label>
+      <div style="display:flex;gap:8px;margin:8px 0 12px">
+        <input id="cryptoWalletAddress" readonly value="${esc(payment.walletAddress)}" style="flex:1;min-width:0;background:var(--bg3);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:10px">
+        <button type="button" class="btn btn-ghost" data-action="copy-crypto-address"><i class="fa-regular fa-copy"></i> Copy</button>
+      </div>
+      <p style="color:var(--yellow);font-size:13px">Use only the ${esc(payment.network)} network. Send the exact amount shown. Minimum confirmations: ${esc(payment.minConfirmations ?? 0)}.</p>
+      ${payment.instructions ? `<p style="color:var(--muted);font-size:13px;margin:8px 0">${esc(payment.instructions)}</p>` : ""}
+      <div class="field" style="margin-top:14px">
+        <label for="cryptoTransactionHash">Transaction hash</label>
+        <input id="cryptoTransactionHash" value="${esc(payment.transactionHash || "")}" maxlength="256" autocomplete="off" placeholder="Paste your transaction hash">
+      </div>
+      <div class="field" style="margin-top:10px">
+        <label for="cryptoProofFile">Payment screenshot (JPG, PNG or WebP; max 5 MB)</label>
+        <input id="cryptoProofFile" type="file" accept="image/jpeg,image/png,image/webp" required>
+      </div>
+      <div class="field" style="margin-top:10px">
+        <label for="cryptoPhone">Phone number for payment follow-up (optional)</label>
+        <input id="cryptoPhone" type="tel" autocomplete="tel" placeholder="+2547XXXXXXXX">
+      </div>
+      <div id="cryptoPaymentMessage" role="status" style="margin-top:10px;color:var(--muted)"></div>
+      <button class="btn btn-primary btn-block" type="button" data-action="crypto-submit" data-ref="${esc(payment.reference)}" data-proof-path="${esc(payment.proofPath)}" style="margin-top:14px">
+        Submit payment for verification
+      </button>
+      <p style="color:var(--muted);font-size:11.5px;margin-top:10px">Your screenshot is private and visible only to you and an administrator. VIP starts only after transaction verification.</p>
+    </div>
+    <div class="modal-foot"><button class="btn btn-ghost" data-action="modal-close">Close</button></div>`, true);
 }
 
 /* =====================================================================
@@ -2751,7 +3277,7 @@ document.addEventListener("click", async (e) => {
     }
     const user = auth?.currentUser;
     if (!user) { toast("Please sign in before paying.", "info"); location.hash = "#/login"; return; }
-    if (PAYMENT_API_BASE.includes("YOUR-NEW-WEBSITE-PAYMENTS")) {
+    if (!paymentApiConfigured()) {
       message.style.display = "block"; message.style.color = "#fca5a5";
       message.textContent = "Website payment service URL has not been configured yet. No payment was sent.";
       return;
@@ -2760,22 +3286,19 @@ document.addEventListener("click", async (e) => {
     message.style.display = "block"; message.style.color = "var(--yellow)";
     message.textContent = "Connecting securely to PayHero…";
     try {
-      const idToken = await user.getIdToken();
-      const response = await fetch(PAYMENT_API_BASE.replace(/\/$/, "") + "/api/checkout", {
-        method: "POST", headers: { "Content-Type": "application/json", "Authorization": "Bearer " + idToken },
+      const result = await paymentApi("/api/checkout", {
+        method: "POST",
         body: JSON.stringify({ plan: t.dataset.pkg, phone })
       });
-      const result = await response.json().catch(() => ({}));
-      if (!response.ok || !result.reference) throw new Error(result.detail || "Could not start payment. Please try again.");
+      if (!result.reference) throw new Error("Could not start payment. Please try again.");
       message.style.color = "var(--green)";
       message.textContent = "M-Pesa request sent. Check your phone and enter your PIN only in the official M-Pesa prompt. Waiting for payment confirmation…";
       const ref = encodeURIComponent(result.reference);
       for (let attempt = 0; attempt < 30; attempt++) {
         await new Promise(resolve => setTimeout(resolve, 3000));
-        const check = await fetch(PAYMENT_API_BASE.replace(/\/$/, "") + "/api/order-status/" + ref, { headers: { "Authorization": "Bearer " + idToken } });
-        const status = await check.json().catch(() => ({}));
-        if (check.ok && status.status === "PAID") { message.style.color = "var(--green)"; message.textContent = "Payment confirmed! Your VIP access has been activated."; toast("VIP payment confirmed", "success"); break; }
-        if (check.ok && status.status === "FAILED") { message.style.color = "#fca5a5"; message.textContent = "Payment was not completed. You can try again."; break; }
+        const status = await paymentApi("/api/order-status/" + ref);
+        if (status.status === "PAID") { message.style.color = "var(--green)"; message.textContent = "Payment confirmed! Your VIP access has been activated."; toast("VIP payment confirmed", "success"); state.userVip.uid = ""; break; }
+        if (status.status === "FAILED") { message.style.color = "#fca5a5"; message.textContent = "Payment was not completed. You can try again."; break; }
       }
     } catch (err) {
       message.style.color = "#fca5a5"; message.textContent = err.message || "Payment failed. Please try again.";
@@ -2783,11 +3306,156 @@ document.addEventListener("click", async (e) => {
     return;
   }
 
+  if (action === "crypto-intent") {
+    const currencyId = document.getElementById("cryptoCurrency")?.value;
+    const button = t;
+    button.disabled = true;
+    const oldLabel = button.innerHTML;
+    button.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Preparing payment…';
+    try {
+      const intent = await paymentApi("/api/crypto/intent", {
+        method: "POST",
+        body: JSON.stringify({
+          plan: t.dataset.pkg,
+          currency_id: currencyId,
+          phone: document.getElementById("vipPhone")?.value || ""
+        })
+      });
+      openCryptoPaymentModal(intent);
+    } catch (error) {
+      toast("Could not prepare cryptocurrency payment: " + error.message, "error");
+    } finally {
+      button.disabled = false;
+      button.innerHTML = oldLabel;
+    }
+    return;
+  }
+
+  if (action === "renew-crypto") {
+    try {
+      const payment = await paymentApi("/api/crypto/intent/" + encodeURIComponent(t.dataset.ref));
+      openCryptoPaymentModal(payment);
+    } catch (error) {
+      toast("Could not reopen payment: " + error.message, "error");
+    }
+    return;
+  }
+
+  if (action === "copy-crypto-address") {
+    try {
+      await navigator.clipboard.writeText(document.getElementById("cryptoWalletAddress").value);
+      toast("Wallet address copied", "success");
+    } catch (error) {
+      toast("Could not copy the wallet address. Select and copy it manually.", "error");
+    }
+    return;
+  }
+
+  if (action === "crypto-submit") {
+    const file = document.getElementById("cryptoProofFile")?.files?.[0];
+    const hash = document.getElementById("cryptoTransactionHash")?.value.trim() || "";
+    const message = document.getElementById("cryptoPaymentMessage");
+    if (!file || !hash) { toast("Choose the payment screenshot and enter the transaction hash.", "error"); return; }
+    if (!["image/jpeg", "image/png", "image/webp"].includes(file.type) || file.size > 5 * 1024 * 1024) {
+      toast("Upload a JPG, PNG, or WebP screenshot no larger than 5 MB.", "error");
+      return;
+    }
+    const button = t;
+    const oldLabel = button.innerHTML;
+    button.disabled = true;
+    button.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Uploading proof…';
+    message.textContent = "Securely uploading your payment screenshot…";
+    try {
+      const proofRef = storageRef(getStorage(app), button.dataset.proofPath);
+      await uploadBytes(proofRef, file, { contentType: file.type });
+      button.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Submitting for review…';
+      await paymentApi("/api/crypto/submit", {
+        method: "POST",
+        body: JSON.stringify({
+          transaction_hash: hash,
+          proof_path: button.dataset.proofPath,
+          phone: document.getElementById("cryptoPhone")?.value.trim() || ""
+        })
+      });
+      toast("Payment submitted for administrator verification.", "success");
+      closeModal();
+      state.userVip.uid = "";
+      if (location.hash !== "#/dashboard") location.hash = "#/dashboard";
+      else renderCurrent();
+    } catch (error) {
+      message.textContent = error.message || "Could not submit your payment.";
+      toast("Could not submit cryptocurrency payment: " + message.textContent, "error");
+    } finally {
+      button.disabled = false;
+      button.innerHTML = oldLabel;
+    }
+    return;
+  }
+
   if (action === "admin-tab") {
+    if (state.adminTab === "appearance" && t.dataset.tab !== "appearance" && appearancePreviewUrl) {
+      URL.revokeObjectURL(appearancePreviewUrl);
+      appearancePreviewUrl = "";
+    }
     state.adminTab = t.dataset.tab;
     state.filters.search = ""; // reset search when switching admin tabs
     state._pendingFocus = null;
     renderCurrent();
+    if (state.adminTab === "vip") loadAdminVipData();
+    return;
+  }
+  if (action === "refresh-vip") {
+    state.adminVip.loaded = false;
+    loadAdminVipData(true);
+    renderCurrent();
+    return;
+  }
+  if (action === "payment-proof") {
+    try {
+      const result = await paymentApi(`/api/admin/payments/${encodeURIComponent(t.dataset.id)}/proof`);
+      window.open(result.url, "_blank", "noopener,noreferrer");
+    } catch (error) {
+      toast("Could not open private payment proof: " + error.message, "error");
+    }
+    return;
+  }
+  if (action === "payment-decision") {
+    const note = prompt("Internal verification note (optional):", "");
+    if (note === null) return;
+    try {
+      await paymentApi(`/api/admin/payments/${encodeURIComponent(t.dataset.id)}/decision`, {
+        method: "POST",
+        body: JSON.stringify({ action: t.dataset.decision, note })
+      });
+      toast("Payment review updated.", "success");
+      state.adminVip.loaded = false;
+      await loadAdminVipData(true);
+    } catch (error) {
+      toast("Could not update payment: " + error.message, "error");
+    }
+    return;
+  }
+  if (action === "whatsapp-test") {
+    const output = document.getElementById("whatsappDeliveryStatus");
+    output.textContent = "Sending test message…";
+    try {
+      const result = await paymentApi("/api/admin/vip/whatsapp/test", { method: "POST", body: "{}" });
+      output.textContent = `Test notification status: ${result.status}.`;
+      toast("WhatsApp test notification sent.", "success");
+    } catch (error) {
+      output.textContent = error.message;
+      toast("WhatsApp test failed: " + error.message, "error");
+    }
+    return;
+  }
+  if (action === "restore-appearance") {
+    $("#appearanceBackgroundFile").value = "";
+    $("#appearanceRemoveImage").checked = true;
+    $("#appearanceBackgroundColor").value = DEFAULT_PREDICTION_APPEARANCE.backgroundColor;
+    $("#appearanceTexture").value = DEFAULT_PREDICTION_APPEARANCE.texture;
+    if (appearancePreviewUrl) URL.revokeObjectURL(appearancePreviewUrl);
+    appearancePreviewUrl = "";
+    updateAppearancePreview();
     return;
   }
   if (action === "admin-new-pred") { openPredForm(null); return; }
@@ -2825,9 +3493,13 @@ document.addEventListener("click", async (e) => {
     const n = parseInt(days);
     if (!n || n <= 0) { toast("Invalid days", "error"); return; }
     try {
-      const until = new Date(); until.setDate(until.getDate() + n);
-      await updateDoc(doc(db, "users", uid), { vipUntil: Timestamp.fromDate(until) });
+      await paymentApi(`/api/admin/vip/subscribers/${encodeURIComponent(uid)}/access`, {
+        method: "POST",
+        body: JSON.stringify({ days: n })
+      });
       toast(`VIP set for ${n} days`, "success");
+      state.adminVip.loaded = false;
+      if (state.adminTab === "vip") await loadAdminVipData(true);
     } catch (err) { toast(err.message, "error"); }
     return;
   }
@@ -2851,6 +3523,9 @@ document.addEventListener("click", async (e) => {
       <div class="field"><label>Name</label><input type="text" class="pkg-name" value="New Package"></div>
       <div class="field"><label>Price (KES)</label><input type="number" class="pkg-price" value="500"></div>
       <div class="field"><label>Duration (days)</label><input type="number" class="pkg-days" value="14"></div>
+      <div class="field"><label>Benefits (comma-separated)</label><input type="text" class="pkg-benefits" value="VIP predictions"></div>
+      <label class="check-row"><input type="checkbox" class="pkg-active" checked> Available</label>
+      <label class="check-row"><input type="checkbox" class="pkg-recommended"> Recommended</label>
       <div class="field" style="justify-content:flex-end"><button type="button" class="btn btn-danger btn-sm" data-action="remove-pkg"><i class="fa-solid fa-trash"></i> Remove</button></div>`;
     wrap.appendChild(row);
   }
@@ -2858,12 +3533,111 @@ document.addEventListener("click", async (e) => {
     const row = t.closest("[data-pkg-row]");
     if (row) row.remove();
   }
+  if (action === "add-currency") {
+    const wrap = $("#cryptoRows");
+    if (!wrap) return;
+    const index = wrap.children.length;
+    const row = document.createElement("div");
+    row.dataset.cryptoRow = index;
+    row.style.cssText = "background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:12px;display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px";
+    row.innerHTML = `
+      <div class="field"><label>ID</label><input class="crypto-id" placeholder="bitcoin"></div>
+      <div class="field"><label>Name</label><input class="crypto-name" placeholder="Bitcoin"></div>
+      <div class="field"><label>Network</label><input class="crypto-network" placeholder="Bitcoin mainnet"></div>
+      <div class="field"><label>Exchange rate (KSh per coin)</label><input type="number" min="0" step="any" class="crypto-rate"></div>
+      <div class="field"><label>Wallet address</label><input class="crypto-wallet" autocomplete="off"></div>
+      <div class="field"><label>Amount decimals</label><input type="number" min="0" max="18" class="crypto-decimals" value="8"></div>
+      <div class="field"><label>Minimum confirmations</label><input type="number" min="0" class="crypto-confirmations" value="0"></div>
+      <div class="field"><label>Payment instructions</label><textarea class="crypto-instructions"></textarea></div>
+      <label class="check-row"><input type="checkbox" class="crypto-enabled" checked> Enabled</label>
+      <button type="button" class="btn btn-danger btn-sm" data-action="remove-currency"><i class="fa-solid fa-trash"></i> Remove currency</button>`;
+    wrap.appendChild(row);
+    return;
+  }
+  if (action === "remove-currency") {
+    t.closest("[data-crypto-row]")?.remove();
+  }
+});
+
+document.addEventListener("change", (e) => {
+  if (e.target.id === "adminPaymentStatus") {
+    state.adminVip.statusFilter = e.target.value;
+    renderCurrent();
+    return;
+  }
+  if (e.target.id === "adminSubscriberStatus") {
+    state.adminVip.subscriberFilter = e.target.value;
+    renderCurrent();
+    return;
+  }
+  if (e.target.id !== "appearanceBackgroundFile") {
+    if (e.target.closest("#appearanceForm")) updateAppearancePreview();
+    return;
+  }
+  const file = e.target.files[0];
+  if (appearancePreviewUrl) URL.revokeObjectURL(appearancePreviewUrl);
+  appearancePreviewUrl = "";
+  if (file && !["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
+    e.target.value = "";
+    toast("Choose a JPG, PNG, or WebP image.", "error");
+  } else if (file && file.size > MAX_PREDICTION_BACKGROUND_SIZE) {
+    e.target.value = "";
+    toast("Background images must be 5 MB or smaller.", "error");
+  } else if (file) {
+    $("#appearanceRemoveImage").checked = false;
+    appearancePreviewUrl = URL.createObjectURL(file);
+  }
+  updateAppearancePreview();
 });
 
 /* =====================================================================
    FORM SUBMITS
    ===================================================================== */
 document.addEventListener("submit", async (e) => {
+  if (e.target.id === "appearanceForm") {
+    e.preventDefault();
+    await savePredictionAppearance();
+    return;
+  }
+
+  if (e.target.id === "whatsappSettingsForm") {
+    e.preventDefault();
+    const button = e.target.querySelector('button[type="submit"]');
+    button.disabled = true;
+    try {
+      const events = {};
+      $$(".whatsapp-event").forEach(input => { events[input.dataset.event] = input.checked; });
+      await paymentApi("/api/admin/vip/whatsapp", {
+        method: "POST",
+        body: JSON.stringify({
+          recipient_number: $("#whatsappRecipient").value.trim(),
+          enabled: $("#whatsappEnabled").checked,
+          events
+        })
+      });
+      toast("Private WhatsApp settings saved.", "success");
+      state.adminVip.loaded = false;
+    } catch (error) {
+      toast("Could not save WhatsApp settings: " + error.message, "error");
+    } finally { button.disabled = false; }
+    return;
+  }
+
+  if (e.target.id === "adminPaymentSearchForm") {
+    e.preventDefault();
+    const search = $("#adminPaymentSearch").value.trim();
+    state.adminVip.searchFilter = search;
+    try {
+      const queryString = new URLSearchParams({ search });
+      if (state.adminVip.statusFilter) queryString.set("status", state.adminVip.statusFilter);
+      state.adminVip.payments = await paymentApi("/api/admin/payments?" + queryString.toString());
+      renderCurrent();
+    } catch (error) {
+      toast("Could not search payment history: " + error.message, "error");
+    }
+    return;
+  }
+
   if (e.target.id === "adminLoginForm") {
     e.preventDefault();
     const btn = $("#adminLoginSubmit");
@@ -2926,8 +3700,23 @@ document.addEventListener("submit", async (e) => {
     const packages = rows.map(r => ({
       name: $(".pkg-name", r).value.trim(),
       price: parseInt($(".pkg-price", r).value) || 0,
-      days: parseInt($(".pkg-days", r).value) || 0
+      days: parseInt($(".pkg-days", r).value) || 0,
+      benefits: ($(".pkg-benefits", r)?.value || "").split(",").map(value => value.trim()).filter(Boolean),
+      active: $(".pkg-active", r)?.checked ?? true,
+      recommended: $(".pkg-recommended", r)?.checked ?? false
     })).filter(p => p.name);
+    const cryptoCurrencies = $$("[data-crypto-row]").map(row => ({
+      id: $(".crypto-id", row).value.trim().toLowerCase(),
+      name: $(".crypto-name", row).value.trim(),
+      network: $(".crypto-network", row).value.trim(),
+      rateKsh: $(".crypto-rate", row).value,
+      walletAddress: $(".crypto-wallet", row).value.trim(),
+      decimals: parseInt($(".crypto-decimals", row).value),
+      minConfirmations: parseInt($(".crypto-confirmations", row).value) || 0,
+      instructions: $(".crypto-instructions", row).value.trim(),
+      enabled: $(".crypto-enabled", row).checked
+    }));
+    if (packages.length < 1) { toast("Add at least one VIP package.", "error"); return; }
     try {
       await setDoc(doc(db, "settings", "site"), {
         announcement: $("#setAnnounce").value.trim(),
@@ -2937,8 +3726,10 @@ document.addEventListener("submit", async (e) => {
         whatsappUsername: normalizeWhatsappUsername($("#setWhatsappUsername").value),
         fcmVapidKey: $("#setFcmVapidKey").value.trim(),
         packages,
+        cryptoCurrencies,
         updatedAt: serverTimestamp()
       }, { merge: true });
+      state.adminVip.loaded = false;
       toast("Settings saved", "success");
     } catch (err) { toast("Failed: " + err.message, "error"); }
   }
@@ -2949,6 +3740,7 @@ document.addEventListener("submit", async (e) => {
    ===================================================================== */
 let filterTimer = null;
 document.addEventListener("input", (e) => {
+  if (e.target.closest("#appearanceForm")) updateAppearancePreview();
   const id = e.target.id;
   if (["fSearch", "fDate", "fLeague", "fType", "fOdds"].includes(id)) {
     const key = { fSearch: "search", fDate: "date", fLeague: "league", fType: "type", fOdds: "odds" }[id];
@@ -2973,6 +3765,31 @@ $("#siteLogo").addEventListener("dblclick", (e) => {
    AFTER RENDER — focus restore + chart
    ===================================================================== */
 function afterRender() {
+  if (location.hash === "#/admin" && state.adminTab === "appearance") updateAppearancePreview();
+  if (location.hash === "#/dashboard" && state.user && state.userVip.uid !== state.user.uid) loadUserVipData();
+  const routeParts = location.hash.split("/");
+  const proofReference = routeParts[1] === "admin" && routeParts[2] === "payments" ? routeParts[3] : "";
+  if (!proofReference) openedAdminProofReference = "";
+  if (proofReference && state.isAdmin && state.adminTab !== "vip") {
+    state.adminTab = "vip";
+    state.adminVip.searchFilter = "";
+    state.adminVip.statusFilter = "";
+    renderCurrent();
+    return;
+  }
+  if (routeParts[1] === "admin" && state.adminTab === "vip" && !state.adminVip.loaded && !state.adminVip.loading) loadAdminVipData();
+  if (proofReference && state.isAdmin && state.adminVip.loaded && openedAdminProofReference !== proofReference) {
+    openedAdminProofReference = proofReference;
+    state.pendingAdminProofReference = "";
+    const proofButton = $$('[data-action="payment-proof"]').find(button => button.dataset.id === proofReference);
+    if (proofButton) {
+      proofButton.closest("tr")?.scrollIntoView({ behavior: "smooth", block: "center" });
+      proofButton.focus();
+      toast("Payment selected. Open the private proof using View proof.", "info");
+    }
+    else toast("Payment proof is not available in the admin list.", "error");
+  }
+
   // Restore focus to the previously active input
   if (state._pendingFocus) {
     const { id, selStart } = state._pendingFocus;
