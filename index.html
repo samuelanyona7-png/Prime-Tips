@@ -800,6 +800,7 @@ const FIREBASE_APPCHECK_SITE_KEY = "";
 /* ---------- GLOBAL STATE ---------- */
 const state = {
   user: null,
+  emailCodeVerified: false,
   userDoc: null,
   isAdmin: false,
   isVip: false,
@@ -961,14 +962,9 @@ async function paymentApi(path, options = {}) {
   if (!paymentApiConfigured()) throw new Error("The website payment service URL has not been configured.");
   const user = auth?.currentUser;
   if (!user) throw new Error("Please sign in again before continuing.");
-  if (user.emailVerified === false) {
-    // Send (or resend) Firebase's verification link for both new and existing accounts.
-    try { await sendEmailVerification(user); }
-    catch (verificationError) {
-      console.warn("Could not send Firebase verification email:", verificationError);
-      throw new Error("Your email is not verified. Please use the verification link sent earlier, or sign out and sign in again after verifying. If you need a new link, use the resend option in your account email settings.");
-    }
-    throw new Error("Verification email sent. Open the link in your inbox (check spam too), then sign out and sign in again before using VIP payments.");
+  if (!state.emailCodeVerified) {
+    if (location.hash !== "#/verify-email") location.hash = "#/verify-email";
+    throw new Error("Verify your email with the six-digit code before using VIP payments.");
   }
   if (options.body && typeof options.body !== "string" && !(options.body instanceof FormData)) {
     throw new Error("Invalid payment request body.");
@@ -1161,6 +1157,31 @@ function renderDrawerNav() {
   el.innerHTML = html;
 }
 
+async function emailVerificationApi(path, payload = {}) {
+  const user = auth?.currentUser;
+  if (!user) throw new Error("Please sign in again to verify your email.");
+  const token = await user.getIdToken(true);
+  const response = await fetch(PAYMENT_API_BASE.replace(/\/$/, "") + path, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "Authorization": "Bearer " + token },
+    body: JSON.stringify(payload)
+  });
+  const result = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(result.detail || "Email verification request failed.");
+  return result;
+}
+async function getEmailVerificationStatus() {
+  const user = auth?.currentUser;
+  if (!user) return false;
+  const token = await user.getIdToken(true);
+  const response = await fetch(PAYMENT_API_BASE.replace(/\/$/, "") + "/api/auth/email/status", { headers: { "Authorization": "Bearer " + token } });
+  const result = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(result.detail || "Could not check email verification status.");
+  return !!result.verified;
+}
+async function sendVerificationCode() {
+  return emailVerificationApi("/api/auth/email/send-code");
+}
 async function doLogin(email, password) {
   const cred = await signInWithEmailAndPassword(auth, email, password);
   return cred.user;
@@ -1168,11 +1189,16 @@ async function doLogin(email, password) {
 async function doRegister(email, password, name) {
   const cred = await createUserWithEmailAndPassword(auth, email, password);
   await updateProfile(cred.user, { displayName: name });
-  await sendEmailVerification(cred.user);
   await setDoc(doc(db, "users", cred.user.uid), {
     email, name, createdAt: serverTimestamp(), vipUntil: null
   });
+  state.emailCodeVerified = false;
+  await sendVerificationCode();
   return cred.user;
+}
+function viewEmailVerification() {
+  const email = auth?.currentUser?.email || "your email address";
+  return `<div class="auth-wrap"><div class="auth-card"><h2>Verify your email</h2><p class="sub">We sent a six-digit code to <b>${esc(email)}</b>. Enter it below to unlock your PRIME TIPS EMPIRE account.</p><form id="emailCodeForm" style="display:flex;flex-direction:column;gap:14px"><div class="field"><label for="emailVerificationCode">Six-digit verification code</label><input id="emailVerificationCode" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" placeholder="000000" required></div><button type="submit" class="btn btn-primary btn-block" id="verifyEmailCodeBtn">Verify email & continue</button></form><div class="auth-alt"><button type="button" class="btn btn-secondary" id="resendEmailCodeBtn">Resend code</button></div><p class="tiny" id="emailCodeMessage">The code expires after 10 minutes. Check your spam folder too.</p><div class="auth-alt"><a href="#" id="verificationLogout">Sign out</a></div></div></div>`;
 }
 async function doLogout() {
   await signOut(auth);
@@ -1400,6 +1426,19 @@ if (CONFIGURED) {
   onAuthStateChanged(auth, async (user) => {
     state.user = user;
     if (user) {
+      try { state.emailCodeVerified = await getEmailVerificationStatus(); }
+      catch (verificationStatusError) { state.emailCodeVerified = false; console.warn("Email verification status unavailable:", verificationStatusError); }
+      if (!state.emailCodeVerified) {
+        state.isAdmin = false; state.isVip = false; state.userDoc = null;
+        state.userVip = { uid: "", loading: false, data: null };
+        state.adminVip = { loaded: false, loading: false, settings: null, analytics: null, payments: [], subscribers: [] };
+        if (location.hash !== "#/verify-email") location.hash = "#/verify-email";
+        renderNavUser(); renderDrawerNav();
+        subscribeAllData();
+        renderCurrent();
+        return;
+      }
+      if (location.hash === "#/verify-email") location.hash = "#/";
       state.userVip = { uid: "", loading: false, data: null };
       state.adminVip = { loaded: false, loading: false, settings: null, analytics: null, payments: [], subscribers: [] };
       // Admin check
@@ -1432,6 +1471,7 @@ if (CONFIGURED) {
       // Live listen on user doc — VIP status changes without page refresh
       subscribeUserDoc(user.uid);
     } else {
+      state.emailCodeVerified = false;
       state.isAdmin = false; state.isVip = false; state.userDoc = null;
       state.userVip = { uid: "", loading: false, data: null };
       state.adminVip = { loaded: false, loading: false, settings: null, analytics: null, payments: [], subscribers: [] };
@@ -1509,6 +1549,7 @@ function renderCurrent() {
     case "acca": app.innerHTML = viewAccas(); break;
     case "login": app.innerHTML = viewAuth("login"); break;
     case "register": app.innerHTML = viewAuth("register"); break;
+    case "verify-email": app.innerHTML = viewEmailVerification(); break;
     case "admin-login": app.innerHTML = viewAdminLogin(); break;
     case "dashboard": app.innerHTML = viewDashboard(); break;
     case "admin": app.innerHTML = viewAdmin(); break;
@@ -2066,6 +2107,7 @@ function viewAuth(mode) {
           ${isLogin ? '<i class="fa-solid fa-right-to-bracket"></i> Login' : '<i class="fa-solid fa-user-plus"></i> Create Account'}
         </button>
       </form>
+      ${isLogin ? `<button type="button" class="btn btn-secondary btn-block" id="verifyExistingAccountBtn" style="margin-top:10px"><i class="fa-solid fa-envelope-circle-check"></i> Verify email / resend code</button><p class="tiny" style="text-align:center">Already registered but haven't verified? Enter your email and password above, then tap this button.</p>` : ""}
       ${isLogin ? `<div class="auth-alt"><a href="#" data-action="forgot-pass">Forgot password?</a></div>` : ""}
       <div class="auth-alt">
         ${isLogin ? `New here? <a href="#/register">Create an account</a>` : `Already have an account? <a href="#/login">Login</a>`}
@@ -3234,9 +3276,40 @@ function openCryptoPaymentModal(payment) {
    EVENTS (delegated)
    ===================================================================== */
 document.addEventListener("click", async (e) => {
+  if (e.target.closest("#resendEmailCodeBtn")) {
+    const button = e.target.closest("#resendEmailCodeBtn");
+    const message = $("#emailCodeMessage"); button.disabled = true;
+    try { const result = await sendVerificationCode(); message.textContent = result.message || "A new code has been sent."; }
+    catch (err) { message.textContent = err.message; }
+    finally { button.disabled = false; }
+    return;
+  }
+  if (e.target.closest("#verificationLogout")) {
+    e.preventDefault(); await doLogout(); return;
+  }
   const t = e.target.closest("[data-action]");
   if (!t) return;
   const action = t.dataset.action;
+
+  if (t.id === "verifyExistingAccountBtn") {
+    const email = $("#authEmail")?.value.trim();
+    const password = $("#authPass")?.value;
+    if (!email || !password) { toast("Enter your email and password above first.", "info"); return; }
+    t.disabled = true;
+    try {
+      await doLogin(email, password);
+      state.emailCodeVerified = await getEmailVerificationStatus();
+      if (state.emailCodeVerified) {
+        toast("Your email is already verified. You can log in normally.", "success");
+      } else {
+        await sendVerificationCode();
+        location.hash = "#/verify-email";
+        toast("A new six-digit verification code has been sent to your email.", "success");
+      }
+    } catch (err) { toast(err.message.replace("Firebase: ", ""), "error"); }
+    finally { t.disabled = false; }
+    return;
+  }
 
   if (action === "enable-push") { await enablePushNotifications(); return; }
   if (action === "disable-push") { await disablePushNotifications(); return; }
@@ -3621,6 +3694,23 @@ document.addEventListener("change", (e) => {
    FORM SUBMITS
    ===================================================================== */
 document.addEventListener("submit", async (e) => {
+  if (e.target.id === "emailCodeForm") {
+    e.preventDefault();
+    const button = $("#verifyEmailCodeBtn");
+    const message = $("#emailCodeMessage");
+    button.disabled = true; message.textContent = "Checking your code…";
+    try {
+      await emailVerificationApi("/api/auth/email/verify-code", { code: $("#emailVerificationCode").value.trim() });
+      state.emailCodeVerified = await getEmailVerificationStatus();
+      if (!state.emailCodeVerified) throw new Error("Your code has not been confirmed yet. Please try again.");
+      state.user = auth.currentUser;
+      toast("Email verified. Welcome to PRIME TIPS EMPIRE!", "success");
+      location.hash = "#/";
+      renderCurrent();
+    } catch (err) { message.textContent = err.message; }
+    finally { button.disabled = false; }
+    return;
+  }
   if (e.target.id === "appearanceForm") {
     e.preventDefault();
     await savePredictionAppearance();
@@ -3703,9 +3793,16 @@ document.addEventListener("submit", async (e) => {
         const name = $("#authName").value.trim();
         if (!name) throw new Error("Enter your name");
         await doRegister(email, pass, name);
-        toast("Account created. Verify your email using the link we sent before purchasing VIP.", "success");
+        toast("Account created. Enter the six-digit code sent to your email.", "success");
       } else {
-        await doLogin(email, pass);
+        const loggedInUser = await doLogin(email, pass);
+        state.emailCodeVerified = await getEmailVerificationStatus();
+        if (!state.emailCodeVerified) {
+          await sendVerificationCode();
+          location.hash = "#/verify-email";
+          toast("Enter the six-digit code sent to your email.", "info");
+          return;
+        }
         toast("Logged in", "success");
       }
       location.hash = "#/";
