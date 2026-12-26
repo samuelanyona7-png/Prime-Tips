@@ -720,7 +720,7 @@ const firebaseConfig = {
   measurementId: "G-RXJ13SQ3VJ"
 };
 
-// Website payment API: set this to the URL of the NEW website-only Render service.
+// Shared payment API: the existing John-Tipster-Reactions-Bot Render backend handles website VIP payments.
 const PAYMENT_API_BASE = "https://john-tipster-reactions-bot.onrender.com";
 
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
@@ -959,13 +959,28 @@ function paymentApiConfigured() {
 }
 async function paymentApi(path, options = {}) {
   if (!paymentApiConfigured()) throw new Error("The website payment service URL has not been configured.");
-  const headers = new Headers(options.headers || {});
   const user = auth?.currentUser;
-  if (user) headers.set("Authorization", "Bearer " + await user.getIdToken());
-  if (options.body && !headers.has("Content-Type")) headers.set("Content-Type", "application/json");
-  const response = await fetch(PAYMENT_API_BASE.replace(/\/$/, "") + path, { ...options, headers });
+  if (!user) throw new Error("Please sign in again before continuing.");
+  if (user.emailVerified === false) throw new Error("Please verify your email address before using VIP payments.");
+  if (options.body && typeof options.body !== "string" && !(options.body instanceof FormData)) {
+    throw new Error("Invalid payment request body.");
+  }
+  const url = PAYMENT_API_BASE.replace(/\/$/, "") + path;
+  const send = async () => {
+    const headers = new Headers(options.headers || {});
+    // Force-refresh the Firebase ID token so a stale cached token is not sent
+    // to the shared Render backend after a long-lived browser session.
+    headers.set("Authorization", "Bearer " + await user.getIdToken(true));
+    if (options.body && !(options.body instanceof FormData) && !headers.has("Content-Type")) {
+      headers.set("Content-Type", "application/json");
+    }
+    return fetch(url, { ...options, headers });
+  };
+  let response = await send();
+  // One fresh-token retry handles a token that expired between refresh and use.
+  if (response.status === 401 && auth?.currentUser?.uid === user.uid) response = await send();
   const result = await response.json().catch(() => ({}));
-  if (!response.ok) throw new Error(result.detail || "The payment service request failed.");
+  if (!response.ok) throw new Error(result.detail || `Payment service request failed (HTTP ${response.status}).`);
   return result;
 }
 
