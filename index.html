@@ -727,7 +727,7 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/fireba
 import {
   getAuth, onAuthStateChanged, createUserWithEmailAndPassword,
   signInWithEmailAndPassword, signOut, sendPasswordResetEmail,
-  updateProfile
+  sendEmailVerification, updateProfile
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import {
   getFirestore, collection, doc, getDoc, setDoc, addDoc,
@@ -961,7 +961,15 @@ async function paymentApi(path, options = {}) {
   if (!paymentApiConfigured()) throw new Error("The website payment service URL has not been configured.");
   const user = auth?.currentUser;
   if (!user) throw new Error("Please sign in again before continuing.");
-  if (user.emailVerified === false) throw new Error("Please verify your email address before using VIP payments.");
+  if (user.emailVerified === false) {
+    // Send (or resend) Firebase's verification link for both new and existing accounts.
+    try { await sendEmailVerification(user); }
+    catch (verificationError) {
+      console.warn("Could not send Firebase verification email:", verificationError);
+      throw new Error("Your email is not verified. Please use the verification link sent earlier, or sign out and sign in again after verifying. If you need a new link, use the resend option in your account email settings.");
+    }
+    throw new Error("Verification email sent. Open the link in your inbox (check spam too), then sign out and sign in again before using VIP payments.");
+  }
   if (options.body && typeof options.body !== "string" && !(options.body instanceof FormData)) {
     throw new Error("Invalid payment request body.");
   }
@@ -1160,6 +1168,7 @@ async function doLogin(email, password) {
 async function doRegister(email, password, name) {
   const cred = await createUserWithEmailAndPassword(auth, email, password);
   await updateProfile(cred.user, { displayName: name });
+  await sendEmailVerification(cred.user);
   await setDoc(doc(db, "users", cred.user.uid), {
     email, name, createdAt: serverTimestamp(), vipUntil: null
   });
@@ -3694,7 +3703,7 @@ document.addEventListener("submit", async (e) => {
         const name = $("#authName").value.trim();
         if (!name) throw new Error("Enter your name");
         await doRegister(email, pass, name);
-        toast("Account created — welcome!", "success");
+        toast("Account created. Verify your email using the link we sent before purchasing VIP.", "success");
       } else {
         await doLogin(email, pass);
         toast("Logged in", "success");
