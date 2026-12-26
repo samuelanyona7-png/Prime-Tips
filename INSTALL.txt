@@ -1,0 +1,28 @@
+PRIME TIPS EMPIRE — PTE COMMUNITY INSTALLATION
+
+FILES
+1. index.html — updated existing website file with the separate Community navigation page.
+2. FIRESTORE_RULES_ADDON.txt — Firestore rules to MERGE into the existing firestore.rules.
+3. STORAGE_RULES_ADDON.txt — Storage rules to MERGE into the existing storage.rules.
+
+INSTALL
+1. Keep a copy of your current GitHub index.html.
+2. Replace only index.html in the Prime-Tips website repository with this updated index.html.
+3. Open your existing firestore.rules. Merge the helper functions and match blocks from FIRESTORE_RULES_ADDON.txt inside the existing service cloud.firestore / documents block. Do NOT replace existing rules.
+4. Open your existing storage.rules. Merge the community helper function and match block from STORAGE_RULES_ADDON.txt inside the existing service firebase.storage / objects block. Do NOT replace existing rules.
+5. Publish the merged Firestore and Storage rules for Firebase project time-711de.
+6. Confirm your admin account has admins/{YOUR_FIREBASE_UID} with active set to boolean true.
+7. Deploy the website. No main.py change is required for this Firestore-based feature. Keep the existing main.py, payment API, Firebase Authentication, VIP, and Telegram bot unchanged.
+
+FEATURES
+- Separate Community page in the main navigation and mobile drawer.
+- Public viewing of published posts.
+- Only an active admin can publish; up to 8 images per post, JPG/PNG/WebP, 5 MB per image.
+- Registered, email-verified members can like, comment, reply, and share.
+- Admin can pin/delete posts, enable/disable comments, choose all/VIP/approved members, require approval, approve/delete comments, and allow/block a member by Firebase UID.
+- Firestore rules enforce admin-only publishing and member permissions; hiding buttons alone is not security.
+
+IMPORTANT
+- This is an additive frontend and rules patch. Existing project rules must be merged carefully; do not replace the whole rules files.
+- Firebase Storage usage may depend on the billing plan and current quota of your existing Firebase project. This adds no new paid provider, but it cannot guarantee zero Firebase charges if your project exceeds its included allowance.
+- The code was syntax-checked locally. It has not been deployed or tested against your live Firebase project, so publish the merged rules and test with one admin account and one normal test account before announcing it publicly.
