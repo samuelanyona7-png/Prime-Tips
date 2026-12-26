@@ -721,7 +721,7 @@ const firebaseConfig = {
 };
 
 // Website payment API: set this to the URL of the NEW website-only Render service.
-const PAYMENT_API_BASE = "https://YOUR-NEW-WEBSITE-PAYMENTS.onrender.com";
+const PAYMENT_API_BASE = "https://john-tipster-reactions-bot.onrender.com";
 
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {
@@ -955,7 +955,7 @@ if (CONFIGURED) {
 }
 
 function paymentApiConfigured() {
-  return !PAYMENT_API_BASE.includes("YOUR-NEW-WEBSITE-PAYMENTS");
+  return /^https:\/\//i.test(PAYMENT_API_BASE) && !PAYMENT_API_BASE.includes("YOUR-");
 }
 async function paymentApi(path, options = {}) {
   if (!paymentApiConfigured()) throw new Error("The website payment service URL has not been configured.");
@@ -3372,6 +3372,7 @@ document.addEventListener("click", async (e) => {
       await paymentApi("/api/crypto/submit", {
         method: "POST",
         body: JSON.stringify({
+          reference: button.dataset.ref,
           transaction_hash: hash,
           proof_path: button.dataset.proofPath,
           phone: document.getElementById("cryptoPhone")?.value.trim() || ""
@@ -3413,7 +3414,9 @@ document.addEventListener("click", async (e) => {
   if (action === "payment-proof") {
     try {
       const result = await paymentApi(`/api/admin/payments/${encodeURIComponent(t.dataset.id)}/proof`);
-      window.open(result.url, "_blank", "noopener,noreferrer");
+      if (!result.proof_path || !auth?.currentUser) throw new Error("Payment proof is unavailable.");
+      const privateProofUrl = await getDownloadURL(storageRef(getStorage(app), result.proof_path));
+      window.open(privateProofUrl, "_blank", "noopener,noreferrer");
     } catch (error) {
       toast("Could not open private payment proof: " + error.message, "error");
     }
@@ -3729,6 +3732,10 @@ document.addEventListener("submit", async (e) => {
         cryptoCurrencies,
         updatedAt: serverTimestamp()
       }, { merge: true });
+      await paymentApi("/api/admin/vip/packages", {
+        method: "POST",
+        body: JSON.stringify({ packages, cryptoCurrencies })
+      });
       state.adminVip.loaded = false;
       toast("Settings saved", "success");
     } catch (err) { toast("Failed: " + err.message, "error"); }

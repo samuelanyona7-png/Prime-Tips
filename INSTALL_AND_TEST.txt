@@ -1,0 +1,43 @@
+PRIME TIPS EMPIRE — integration package
+
+FILES
+- main.py: additive backend changes based on the supplied John-Tipster-Reactions-Bot backend. Telegram reaction handlers/tables are not intentionally changed.
+- index.html: website file with Firebase-token payment calls, crypto reference submission and private proof retrieval wired to the shared backend.
+- requirements-integration.txt: dependency to ADD to the repository's existing requirements.txt. Do not replace the existing requirements file.
+- Storage.rules.example: Firebase Storage rules for private payment proof screenshots.
+- RENDER_ENVIRONMENT.txt: required deployment settings.
+
+IMPORTANT
+This package is not deployed to GitHub or Render. It cannot be guaranteed error-free until installed and tested against the live Render service, the production database, PayHero, CryptAPI and Firebase. The uploaded source set did not include the repository's supporting Python modules or its full requirements.txt; keep those existing files in the repository. This backend imports database_backup.py, vip_flexible.py and vip_kickoff.py from the existing project.
+
+INSTALL
+1. Download and unzip this package.
+2. Back up the current GitHub repository first.
+3. In the John-Tipster-Reactions-Bot repository, replace main.py with this package's main.py. Keep all other repository files, especially database_backup.py, vip_flexible.py, vip_kickoff.py, and the existing requirements.txt.
+4. Add the line from requirements-integration.txt to the existing requirements.txt (do not remove other dependencies).
+5. In the Prime-Tips website repository, replace its current index.html with this package's index.html. Keep any other existing website assets and configuration files.
+6. Deploy the backend first to the existing Render service, then deploy the website.
+7. Set the Render variables in RENDER_ENVIRONMENT.txt. Do not remove the bot's current environment variables. Keep the same persistent DATABASE_URL so Telegram and website payment records use the shared backend database.
+8. In Firebase Console → Storage → Rules, review Storage.rules.example and merge the crypto-proofs rule into your existing rules. Do not replace unrelated existing storage rules. Publish the rules.
+9. In Firebase Console → Authentication, confirm samtazan@gmail.com is an email/password or supported sign-in account and its email is verified. This address is the backend admin allowlist.
+10. In the website admin settings, save VIP packages and enabled crypto currencies/wallet addresses. Crypto currency IDs must be CryptAPI-supported tickers and wallet addresses must match the selected network.
+11. Set up Meta WhatsApp Cloud API. Add the access token and phone-number ID in Render. Create and approve a WhatsApp message template with one body placeholder ({{1}}), then set WHATSAPP_TEMPLATE_NAME and WHATSAPP_TEMPLATE_LANGUAGE. In the website admin VIP settings, enter the admin WhatsApp destination and enable notifications. Send a test.
+12. Verify CryptAPI domain ownership for john-tipster-reactions-bot.onrender.com if CryptAPI requests it.
+
+SMOKE TESTS BEFORE ANNOUNCING PAYMENTS
+- Sign in to the website with a normal customer account. Confirm GET /api/me/vip works.
+- Start a small PayHero test payment. Confirm the STK prompt, callback, PAID status and VIP entitlement.
+- Start a crypto intent using a test/small amount, confirm address/amount/QR, upload a screenshot, and submit the transaction hash.
+- Sign in as samtazan@gmail.com. Confirm the admin VIP screen loads, the pending crypto payment appears, proof opens, and approval grants VIP.
+- Confirm a non-admin account receives HTTP 403 from /api/admin/vip/settings and other /api/admin/* endpoints.
+- Confirm WhatsApp test and payment notifications reach the configured admin number.
+- Confirm Telegram bot commands, reactions, posting, and existing payment flows still work.
+
+CRYPTO REVIEW SAFETY
+Website crypto orders remain PENDING_VERIFY until an administrator reviews and approves them. A screenshot or hash supplied by a customer is not blockchain proof by itself. Verify the transaction independently on the correct network explorer before approving. This build does not automatically grant VIP from a customer-supplied transaction hash.
+
+WHATSAPP
+WhatsApp alerts are implemented through Meta WhatsApp Cloud API but remain inactive until valid Render credentials, an approved template (recommended for messages outside the 24-hour customer-service window), a recipient number and the admin settings are configured.
+
+FIREBASE AUTH
+This build validates Firebase ID tokens with Google's public signing certificates and does not require FIREBASE_SERVICE_ACCOUNT_JSON. Token revocation checks are not available in this no-service-account setup; tokens are still signature, issuer, audience and expiry validated.
