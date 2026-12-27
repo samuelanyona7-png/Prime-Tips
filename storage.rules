@@ -75,4 +75,8 @@ service firebase.storage {
       allow write: if false;
     }
   }
+  match /publicFootballData/{feedId} {
+  allow read: if true;
+  allow create, update, delete: if isAdmin();
+}
 }
