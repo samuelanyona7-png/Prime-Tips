@@ -853,7 +853,7 @@ import {
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import {
   getFirestore, collection, doc, getDoc, getDocs, setDoc, addDoc,
-  updateDoc, deleteDoc, onSnapshot, query, where, serverTimestamp,
+  updateDoc, deleteDoc, onSnapshot, query, where, orderBy, limit, serverTimestamp,
   Timestamp, increment
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 import {
@@ -940,6 +940,10 @@ const state = {
   adminTab: "predictions",
   primeFxAdmin: { enabled: true, charts: true, demo: true, bot: false, chat: false, realAccount: false, subscriptionEnabled: true, price: 2000, days: 30, announcement: "", markets: "EURUSD, GBPUSD, USDJPY, XAUUSD, AUDUSD, USDCHF" },
   primeFxAdminLoaded: false,
+  businessData: { signals: [], academy: [], referrals: [], wallet: [] },
+  adminActivity: [],
+  adminActivityLoaded: false,
+  businessLoaded: {},
   adminUsers: [],
   communityPosts: [],
   communityComments: [],
@@ -3060,6 +3064,12 @@ function viewAdmin() {
       <button class="admin-tab ${state.adminTab === "settings" ? "active" : ""}" data-action="admin-tab" data-tab="settings"><i class="fa-solid fa-gear"></i> Settings</button>
       <button class="admin-tab ${state.adminTab === "appearance" ? "active" : ""}" data-action="admin-tab" data-tab="appearance"><i class="fa-solid fa-palette"></i> Prediction Appearance</button>
       <button class="admin-tab ${state.adminTab === "prime-fx" ? "active" : ""}" data-action="admin-tab" data-tab="prime-fx"><i class="fa-solid fa-chart-line"></i> PRIME FX PRO</button>
+      <button class="admin-tab ${state.adminTab === "overview" ? "active" : ""}" data-action="admin-tab" data-tab="overview"><i class="fa-solid fa-gauge-high"></i> Control Centre</button>
+      <button class="admin-tab ${state.adminTab === "signals" ? "active" : ""}" data-action="admin-tab" data-tab="signals"><i class="fa-solid fa-signal"></i> FX Signals</button>
+      <button class="admin-tab ${state.adminTab === "academy" ? "active" : ""}" data-action="admin-tab" data-tab="academy"><i class="fa-solid fa-graduation-cap"></i> PRIME Academy</button>
+      <button class="admin-tab ${state.adminTab === "referrals" ? "active" : ""}" data-action="admin-tab" data-tab="referrals"><i class="fa-solid fa-gift"></i> Referrals</button>
+      <button class="admin-tab ${state.adminTab === "wallet" ? "active" : ""}" data-action="admin-tab" data-tab="wallet"><i class="fa-solid fa-wallet"></i> PRIME Wallet</button>
+      <button class="admin-tab ${state.adminTab === "activity" ? "active" : ""}" data-action="admin-tab" data-tab="activity"><i class="fa-solid fa-clipboard-list"></i> Activity Log</button>
     </div>`;
 
   let content = "";
@@ -3070,6 +3080,9 @@ function viewAdmin() {
   else if (state.adminTab === "telegram") content = adminTelegramMembership();
   else if (state.adminTab === "appearance") content = adminPredictionAppearance();
   else if (state.adminTab === "prime-fx") content = adminPrimeFxSettings();
+  else if (state.adminTab === "overview") content = adminBusinessOverview();
+  else if (["signals", "academy", "referrals", "wallet"].includes(state.adminTab)) content = adminBusinessModule(state.adminTab);
+  else if (state.adminTab === "activity") content = adminActivityLog();
   else content = adminSettings();
 
   return `<section class="section">
@@ -3077,6 +3090,63 @@ function viewAdmin() {
     ${tabs}
     ${content}
   </section>`;
+}
+
+function adminBusinessOverview() {
+  const vip = state.adminVip || {};
+  const revenue = vip.analytics?.total_revenue ?? vip.analytics?.revenue ?? null;
+  const users = state.adminUsers?.length ?? 0;
+  return `<div class="admin-stats">
+    <div class="stat-card"><div class="stat-value">${state.predictions.length}</div><div class="stat-label">Football predictions</div></div>
+    <div class="stat-card"><div class="stat-value">${users}</div><div class="stat-label">Loaded users</div></div>
+    <div class="stat-card"><div class="stat-value">${state.businessData.signals.length}</div><div class="stat-label">FX signals</div></div>
+    <div class="stat-card"><div class="stat-value">${state.businessData.academy.length}</div><div class="stat-label">Academy lessons</div></div>
+  </div><div class="chart-card" style="max-width:1000px;margin-top:16px"><h3><i class="fa-solid fa-shield-halved" style="color:var(--green)"></i> Super Admin Control Centre</h3><p class="sub" style="margin:8px 0 16px">Manage the platform's content and administration from one place. Football VIP and PRIME FX PRO settings remain separate.</p><div class="form-grid">
+    <div class="stat-card"><b>Football VIP</b><p class="sub">Manage existing football packages, payments and membership in VIP &amp; Payments.</p><button class="btn btn-ghost btn-sm" data-action="admin-tab" data-tab="vip">Open Football VIP</button></div>
+    <div class="stat-card"><b>PRIME FX PRO</b><p class="sub">Control feature visibility, subscription pricing, supported symbols and announcements.</p><button class="btn btn-ghost btn-sm" data-action="admin-tab" data-tab="prime-fx">Open FX controls</button></div>
+    <div class="stat-card"><b>Subscription records</b><p class="sub">Review existing payments and manage access using the current VIP tools.</p><button class="btn btn-ghost btn-sm" data-action="admin-tab" data-tab="vip">Manage subscriptions</button></div>
+    <div class="stat-card"><b>Activity and safety</b><p class="sub">Review recent admin changes and keep an audit trail. Never enter private API keys or payment credentials in public settings.</p><button class="btn btn-ghost btn-sm" data-action="admin-tab" data-tab="activity">Open Activity Log</button></div>
+  </div><div class="pfx-callout" style="margin-top:16px"><b>Wallet safety:</b> the wallet section below is an admin ledger for recording and reviewing entries. It does not hold customer funds or execute transfers. Connect a verified payment/wallet backend before enabling real balances or withdrawals.</div></div>`;
+}
+function adminBusinessModule(kind) {
+  const cfg = {
+    signals: {title:"FX Signals Centre", collection:"prime_fx_signals", fields:[ ["symbol","Market / symbol"],["direction","Direction (BUY / SELL)"],["entry","Entry price"],["stopLoss","Stop loss"],["takeProfit","Take profit"],["note","Analysis / notes"]], desc:"Publish and maintain manual trading signals. Signals are informational and are not automatically executed."},
+    academy: {title:"PRIME Academy", collection:"prime_academy_lessons", fields:[["title","Lesson title"],["level","Level"],["url","Video / lesson URL"],["summary","Lesson description"]], desc:"Manage learning resources and course links for members."},
+    referrals: {title:"Referral & Rewards", collection:"prime_referral_rewards", fields:[["referrer","Referrer email / UID"],["referred","Referred member email / UID"],["reward","Reward description"],["status","Status (pending / approved / paid)"]], desc:"Record referral rewards and their review status. Automated attribution and fraud checks require a trusted referral backend."},
+    wallet: {title:"PRIME Wallet Ledger", collection:"prime_wallet_ledger", fields:[["uid","Member UID / email"],["type","Entry type (deposit / purchase / refund / adjustment)"],["amount","Amount (KES)"],["reference","Payment reference"],["status","Status (pending / verified / rejected)"],["note","Admin note"]], desc:"Admin ledger only. Do not use this as proof of payment or a live customer balance until a secure payment reconciliation backend is connected."}
+  }[kind];
+  const rows = state.businessData[kind] || [];
+  return `<div class="admin-head"><div><h3>${cfg.title}</h3><p class="sub">${cfg.desc}</p></div><button class="btn btn-primary" data-action="business-add" data-kind="${kind}"><i class="fa-solid fa-plus"></i> Add record</button></div>
+  ${rows.length ? `<div class="table-wrap"><table><thead><tr>${cfg.fields.map(f=>`<th>${esc(f[1])}</th>`).join("")}<th>Updated</th><th>Actions</th></tr></thead><tbody>${rows.map(r=>`<tr>${cfg.fields.map(f=>`<td>${esc(r[f[0]] ?? "—")}</td>`).join("")}<td>${r.updatedAt?.toDate ? esc(fmtDate(r.updatedAt.toDate())) : "—"}</td><td><div class="mc-actions"><button class="icon-btn" data-action="business-edit" data-kind="${kind}" data-id="${esc(r.id)}" title="Edit"><i class="fa-solid fa-pen"></i></button><button class="icon-btn danger" data-action="business-delete" data-kind="${kind}" data-id="${esc(r.id)}" title="Delete"><i class="fa-solid fa-trash"></i></button></div></td></tr>`).join("")}</tbody></table></div>` : emptyState("No records yet", "Use Add record to create the first entry.", "fa-folder-open")}`;
+}
+async function loadBusinessModule(kind) {
+  if (!state.isAdmin || !["signals","academy","referrals","wallet"].includes(kind)) return;
+  const names={signals:"prime_fx_signals",academy:"prime_academy_lessons",referrals:"prime_referral_rewards",wallet:"prime_wallet_ledger"};
+  try { const snap=await getDocs(collection(db,names[kind])); state.businessData[kind]=snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.updatedAt?.seconds||b.createdAt?.seconds||0)-(a.updatedAt?.seconds||a.createdAt?.seconds||0)); state.businessLoaded[kind]=true; }
+  catch(err){console.error("Could not load admin module",kind,err);toast("Could not load "+kind+": "+err.message,"error");}
+}
+function adminActivityLog() {
+  const rows = state.adminActivity || [];
+  return `<div class="admin-head"><div><h3><i class="fa-solid fa-clipboard-list"></i> Admin Activity Log</h3><p class="sub">Recent actions recorded by this website admin panel.</p></div><button class="btn btn-ghost btn-sm" data-action="admin-activity-refresh"><i class="fa-solid fa-rotate"></i> Refresh</button></div>
+  ${rows.length ? `<div class="table-wrap"><table><thead><tr><th>Time</th><th>Administrator</th><th>Action</th><th>Record</th><th>Details</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${r.createdAt?.toDate ? esc(fmtDate(r.createdAt.toDate())) : "Just now"}</td><td>${esc(r.actorEmail || r.actorUid || "Admin")}</td><td>${esc(r.action || "—")}</td><td>${esc(r.entity || "—")}</td><td>${esc(r.details || "—")}</td></tr>`).join("")}</tbody></table></div>` : emptyState("No activity recorded yet","Admin actions will appear here after they are logged.","fa-clipboard-list")}`;
+}
+async function loadAdminActivity() {
+  if (!state.isAdmin || !state.user) return;
+  try {
+    const snap = await getDocs(query(collection(db, "admin_activity_logs"), orderBy("createdAt", "desc"), limit(100)));
+    state.adminActivity = snap.docs.map(d=>({id:d.id,...d.data()}));
+    state.adminActivityLoaded = true;
+  } catch (err) { console.error("Could not load admin activity", err); toast("Could not load activity log: " + err.message, "error"); }
+}
+async function logAdminAction(action, entity, details="") {
+  if (!state.isAdmin || !state.user) return;
+  try { await addDoc(collection(db, "admin_activity_logs"), { actorUid:state.user.uid, actorEmail:state.user.email||"", action:String(action).slice(0,100), entity:String(entity).slice(0,120), details:String(details).slice(0,500), createdAt:serverTimestamp() }); }
+  catch (err) { console.warn("Admin activity log was not written:", err); }
+}
+
+function openBusinessRecord(kind, record=null) {
+  const cfg={signals:{title:"FX Signal",fields:[["symbol","Market / symbol","text"],["direction","Direction (BUY / SELL)","text"],["entry","Entry price","text"],["stopLoss","Stop loss","text"],["takeProfit","Take profit","text"],["note","Analysis / notes","textarea"]]},academy:{title:"Academy lesson",fields:[["title","Lesson title","text"],["level","Level","text"],["url","Video / lesson URL","url"],["summary","Lesson description","textarea"]]},referrals:{title:"Referral reward",fields:[["referrer","Referrer email / UID","text"],["referred","Referred member email / UID","text"],["reward","Reward description","text"],["status","Status (pending / approved / paid)","text"]]},wallet:{title:"Wallet ledger entry",fields:[["uid","Member UID / email","text"],["type","Entry type","text"],["amount","Amount (KES)","number"],["reference","Payment reference","text"],["status","Status (pending / verified / rejected)","text"],["note","Admin note","textarea"]]}}[kind];
+  openModal(`<div class="modal-head"><h3>${record?"Edit":"Add"} ${cfg.title}</h3><button class="modal-close" data-action="modal-close"><i class="fa-solid fa-xmark"></i></button></div><form id="businessRecordForm" data-kind="${kind}" data-id="${esc(record?.id||"")}"><div class="modal-body"><div class="form-grid">${cfg.fields.map(([key,label,type])=>`<div class="field" ${type==="textarea"?'style="grid-column:1/-1"':""}><label for="br_${key}">${label}</label>${type==="textarea"?`<textarea id="br_${key}" rows="3">${esc(record?.[key]??"")}</textarea>`:`<input id="br_${key}" type="${type}" ${type==="number"?'min="0" step="any"':""} value="${esc(record?.[key]??"")}">`}</div>`).join("")}</div></div><div class="modal-foot"><button type="button" class="btn btn-ghost" data-action="modal-close">Cancel</button><button type="submit" class="btn btn-primary">Save record</button></div></form>` ,true);
 }
 
 function adminPredictions() {
@@ -3801,11 +3871,11 @@ async function savePred(existing) {
   try {
     if (existing) {
       await updateDoc(doc(db, "predictions", existing.id), data);
-      toast("Prediction updated", "success");
+      await logAdminAction("Updated", "Football prediction", home + " vs " + away); toast("Prediction updated", "success");
     } else {
       data.createdAt = serverTimestamp();
       await addDoc(collection(db, "predictions"), data);
-      toast("Prediction created", "success");
+      await logAdminAction("Created", "Football prediction", home + " vs " + away); toast("Prediction created", "success");
     }
     closeModal();
   } catch (e) {
@@ -4398,9 +4468,13 @@ document.addEventListener("click", async (e) => {
     if (state.adminTab === "vip") loadAdminVipData();
     if (state.adminTab === "telegram") loadTelegramMembership(true).then(renderCurrent);
     if (state.adminTab === "prime-fx") loadPrimeFxAdminSettings().then(renderCurrent);
+    if (["signals","academy","referrals","wallet"].includes(state.adminTab)) loadBusinessModule(state.adminTab).then(renderCurrent);
+    if (state.adminTab === "activity") loadAdminActivity().then(renderCurrent);
+    if (state.adminTab === "overview") { loadBusinessModule("signals").then(renderCurrent); loadBusinessModule("academy").then(renderCurrent); }
     return;
   }
   if (action === "prime-fx-refresh") { loadPrimeFxAdminSettings().then(renderCurrent); return; }
+  if (action === "admin-activity-refresh") { loadAdminActivity().then(renderCurrent); return; }
   if (action === "refresh-vip") {
     state.adminVip.loaded = false;
     loadAdminVipData(true);
@@ -4457,6 +4531,9 @@ document.addEventListener("click", async (e) => {
     updateAppearancePreview();
     return;
   }
+  if (action === "business-add") { openBusinessRecord(t.dataset.kind); return; }
+  if (action === "business-edit") { const row=(state.businessData[t.dataset.kind]||[]).find(x=>x.id===t.dataset.id); if(row) openBusinessRecord(t.dataset.kind,row); return; }
+  if (action === "business-delete") { if(!(await confirmDialog("Delete this record permanently?","Delete record"))) return; const names={signals:"prime_fx_signals",academy:"prime_academy_lessons",referrals:"prime_referral_rewards",wallet:"prime_wallet_ledger"}; try { await deleteDoc(doc(db,names[t.dataset.kind],t.dataset.id)); await logAdminAction("Deleted", t.dataset.kind, t.dataset.id); await loadBusinessModule(t.dataset.kind); renderCurrent(); toast("Record deleted.","success"); } catch(err){toast("Could not delete record: "+err.message,"error");} return; }
   if (action === "admin-new-pred") { openPredForm(null); return; }
   if (action === "admin-bulk-pred") { openBulkPredForm(); return; }
   if (action === "admin-edit-pred") { openPredForm(t.dataset.id); return; }
@@ -4466,6 +4543,7 @@ document.addEventListener("click", async (e) => {
     if (!p) return;
     try {
       await updateDoc(doc(db, "predictions", p.id), { published: p.published === false, updatedAt: serverTimestamp() });
+      await logAdminAction("Changed publish status", "Football prediction", p.homeTeam + " vs " + p.awayTeam);
       toast(p.published === false ? "Published" : "Unpublished", "success");
     } catch (err) { toast(err.message, "error"); }
     return;
@@ -4595,6 +4673,16 @@ document.addEventListener("change", (e) => {
    FORM SUBMITS
    ===================================================================== */
 document.addEventListener("submit", async (e) => {
+  if (e.target.id === "businessRecordForm") {
+    e.preventDefault(); if(!state.isAdmin||!state.user){toast("Admin access required.","error");return;}
+    const form=e.target,kind=form.dataset.kind,id=form.dataset.id; const names={signals:"prime_fx_signals",academy:"prime_academy_lessons",referrals:"prime_referral_rewards",wallet:"prime_wallet_ledger"};
+    const keys={signals:["symbol","direction","entry","stopLoss","takeProfit","note"],academy:["title","level","url","summary"],referrals:["referrer","referred","reward","status"],wallet:["uid","type","amount","reference","status","note"]};
+    const data={}; keys[kind].forEach(k=>{const el=$("#br_"+k);data[k]=el?.value.trim()||"";});
+    if(kind==="signals"&&(!data.symbol||!data.direction)){toast("Enter a market and direction.","error");return;}
+    if(kind==="academy"&&(!data.title||!data.url)){toast("Enter a lesson title and resource URL.","error");return;}
+    if(kind==="wallet"){data.amount=Number(data.amount);if(!data.uid||!Number.isFinite(data.amount)||data.amount<0){toast("Enter a member and valid amount.","error");return;}}
+    const btn=form.querySelector('button[type="submit"]');btn.disabled=true;try{data.updatedAt=serverTimestamp();data.updatedBy=state.user.uid;if(!id)data.createdAt=serverTimestamp();if(id)await updateDoc(doc(db,names[kind],id),data);else await addDoc(collection(db,names[kind]),data);closeModal();await logAdminAction(id ? "Updated" : "Created", kind, data.title || data.symbol || data.uid || data.referrer || "Record");await loadBusinessModule(kind);renderCurrent();toast("Record saved.","success");}catch(err){toast("Could not save record: "+err.message,"error");}finally{btn.disabled=false;}return;
+  }
   if (e.target.id === "primeFxAdminForm") {
     e.preventDefault();
     if (!state.isAdmin || !state.user) { toast("Admin access required.", "error"); return; }
@@ -4605,7 +4693,7 @@ document.addEventListener("submit", async (e) => {
       toast("Enter a valid subscription price and duration.", "error"); button.disabled = false; button.innerHTML = old; return;
     }
     const config = { enabled: $("#fxEnabled").checked, charts: $("#fxCharts").checked, demo: $("#fxDemo").checked, bot: $("#fxBot").checked, chat: $("#fxChat").checked, realAccount: $("#fxRealAccount").checked, subscriptionEnabled: $("#fxSubEnabled").checked, price, days, markets: $("#fxMarkets").value.trim(), announcement: $("#fxAnnouncement").value.trim(), updatedAt: serverTimestamp(), updatedBy: state.user.uid };
-    try { await setDoc(doc(db, "prime_fx_settings", "main"), config, { merge: true }); state.primeFxAdmin = { ...state.primeFxAdmin, ...config }; state.primeFxAdminLoaded = true; toast("PRIME FX PRO settings saved.", "success"); }
+    try { await setDoc(doc(db, "prime_fx_settings", "main"), config, { merge: true }); state.primeFxAdmin = { ...state.primeFxAdmin, ...config }; state.primeFxAdminLoaded = true; await logAdminAction("Updated settings", "PRIME FX PRO", "FX visibility, features, markets or subscription settings"); toast("PRIME FX PRO settings saved.", "success"); }
     catch (err) { console.error(err); toast("Could not save PRIME FX settings: " + err.message, "error"); }
     finally { button.disabled = false; button.innerHTML = old; }
     return;
