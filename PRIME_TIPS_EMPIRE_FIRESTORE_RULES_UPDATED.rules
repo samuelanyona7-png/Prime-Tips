@@ -1,0 +1,263 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return signedIn()
+        && exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+        && get(/databases/$(database)/documents/admins/$(request.auth.uid)).data.active == true;
+    }
+
+    function communityMember() {
+      return signedIn() && request.auth.token.email_verified == true;
+    }
+
+    function communityCanComment() {
+      let settingsPath = /databases/$(database)/documents/community_settings/main;
+      let restrictionPath = /databases/$(database)/documents/community_restrictions/$(request.auth.uid);
+      let userPath = /databases/$(database)/documents/users/$(request.auth.uid);
+      let commentsEnabled = !exists(settingsPath) || get(settingsPath).data.commentsEnabled == true;
+      let access = exists(settingsPath) ? get(settingsPath).data.commentAccess : 'all';
+      let blocked = exists(restrictionPath) && get(restrictionPath).data.blocked == true;
+      let vip = exists(userPath)
+        && get(userPath).data.vipUntil is timestamp
+        && get(userPath).data.vipUntil > request.time;
+      let approvedMember = exists(restrictionPath)
+        && get(restrictionPath).data.canComment == true;
+      return communityMember() && commentsEnabled && !blocked
+        && (access == 'all'
+          || (access == 'vip' && vip)
+          || (access == 'approved' && approvedMember));
+    }
+
+    function communityCommentStatusAllowed() {
+      let settingsPath = /databases/$(database)/documents/community_settings/main;
+      let approvalRequired = exists(settingsPath)
+        && get(settingsPath).data.requireApproval == true;
+      return request.resource.data.status == (approvalRequired ? 'pending' : 'approved');
+    }
+
+    // Admin identities are provisioned by a trusted server / Firebase console.
+    match /admins/{uid} {
+      allow read: if signedIn() && request.auth.uid == uid;
+      allow write: if false;
+    }
+
+    // A member can manage only their own non-privileged profile fields.
+    // Subscription and payment fields are server/admin controlled.
+    match /users/{uid} {
+      allow read: if signedIn() && (request.auth.uid == uid || isAdmin());
+      allow create: if signedIn() && request.auth.uid == uid
+        && (!request.resource.data.keys().hasAny(['vipUntil']) || request.resource.data.vipUntil == null)
+        && !request.resource.data.keys().hasAny(['vipPlan', 'vipPaymentRef']);
+      allow update: if isAdmin() || (signedIn() && request.auth.uid == uid
+        && !request.resource.data.diff(resource.data).affectedKeys()
+          .hasAny(['vipUntil', 'vipPlan', 'vipPaymentRef', 'role', 'isAdmin', 'admin']));
+      allow delete: if isAdmin();
+    }
+
+    // Payment orders and payment-provider callbacks must be handled by trusted backend code.
+    match /web_payment_orders/{id} {
+      allow read, write: if false;
+    }
+
+    // Public website configuration; writes remain admin-only.
+    match /settings/{id} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /predictions/{id} {
+      allow read: if isAdmin()
+        || (resource.data.vip == false && resource.data.published == true)
+        || (signedIn()
+          && exists(/databases/$(database)/documents/users/$(request.auth.uid))
+          && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.vipUntil is timestamp
+          && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.vipUntil > request.time)
+        || resource.data.status in ['won', 'lost', 'void'];
+      allow write: if isAdmin();
+    }
+
+    match /accumulators/{id} {
+      allow read: if isAdmin()
+        || (resource.data.vip == false && resource.data.published == true)
+        || (signedIn()
+          && exists(/databases/$(database)/documents/users/$(request.auth.uid))
+          && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.vipUntil is timestamp
+          && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.vipUntil > request.time);
+      allow write: if isAdmin();
+    }
+
+    // Browser notification tokens. Tokens are not readable from the client.
+    match /notificationSubscriptions/{tokenId} {
+      allow read: if false;
+      allow create, update: if request.resource.data.keys().hasOnly(['token', 'updatedAt'])
+        && request.resource.data.token is string
+        && request.resource.data.token == tokenId
+        && request.resource.data.token.size() >= 100
+        && request.resource.data.token.size() <= 1500
+        && request.resource.data.updatedAt is timestamp;
+      allow delete: if resource.data.token is string
+        && resource.data.token == tokenId
+        && resource.data.token.size() >= 100
+        && resource.data.token.size() <= 1500;
+    }
+
+    // PTE COMMUNITY
+    match /community_posts/{postId} {
+      allow read: if resource.data.published == true || isAdmin();
+      allow create: if isAdmin()
+        && request.resource.data.authorUid == request.auth.uid
+        && request.resource.data.published == true
+        && request.resource.data.imageUrls is list
+        && request.resource.data.imageUrls.size() <= 8
+        && request.resource.data.storagePaths is list
+        && request.resource.data.storagePaths.size() == request.resource.data.imageUrls.size()
+        && request.resource.data.storagePaths.size() <= 8
+        && request.resource.data.caption is string
+        && request.resource.data.caption.size() <= 3000;
+      allow update: if isAdmin() || (
+        communityMember()
+        && resource.data.published == true
+        && request.resource.data.diff(resource.data).affectedKeys().size() == 1
+        && request.resource.data.diff(resource.data).affectedKeys()
+          .hasOnly(['likesCount', 'commentsCount', 'sharesCount'])
+        && (
+          (request.resource.data.diff(resource.data).affectedKeys().hasAny(['likesCount'])
+            && (request.resource.data.likesCount == resource.data.likesCount + 1
+              || request.resource.data.likesCount == resource.data.likesCount - 1))
+          || (request.resource.data.diff(resource.data).affectedKeys().hasAny(['commentsCount'])
+            && (request.resource.data.commentsCount == resource.data.commentsCount + 1
+              || request.resource.data.commentsCount == resource.data.commentsCount - 1))
+          || (request.resource.data.diff(resource.data).affectedKeys().hasAny(['sharesCount'])
+            && request.resource.data.sharesCount == resource.data.sharesCount + 1)
+        )
+      );
+      allow delete: if isAdmin();
+    }
+
+    match /community_comments/{commentId} {
+      allow read: if isAdmin()
+        || resource.data.status == 'approved'
+        || (communityMember() && resource.data.uid == request.auth.uid);
+      allow create: if communityCanComment()
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.postId is string
+        && exists(/databases/$(database)/documents/community_posts/$(request.resource.data.postId))
+        && get(/databases/$(database)/documents/community_posts/$(request.resource.data.postId)).data.published == true
+        && request.resource.data.text is string
+        && request.resource.data.text.size() > 0
+        && request.resource.data.text.size() <= 1000
+        && communityCommentStatusAllowed();
+      allow update, delete: if isAdmin();
+    }
+
+    match /community_likes/{likeId} {
+      allow read: if isAdmin() || (communityMember() && resource.data.uid == request.auth.uid);
+      allow create: if communityMember()
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.postId is string
+        && exists(/databases/$(database)/documents/community_posts/$(request.resource.data.postId))
+        && get(/databases/$(database)/documents/community_posts/$(request.resource.data.postId)).data.published == true;
+      allow delete: if isAdmin() || (communityMember() && resource.data.uid == request.auth.uid);
+      allow update: if false;
+    }
+
+    match /community_settings/{settingsId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /community_restrictions/{uid} {
+      allow read: if isAdmin() || (communityMember() && request.auth.uid == uid);
+      allow write: if isAdmin();
+    }
+
+    // PRIME TIPS EMPIRE football feed data.
+    match /publicFootballData/{feedId} {
+      allow read: if true;
+      allow create, update, delete: if isAdmin();
+    }
+
+    // Telegram membership plan settings are public; only admins can change plans.
+    match /telegram_membership_settings/{settingsId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // Members can submit their own membership request. Only admins can review it.
+    match /telegram_membership_requests/{requestId} {
+      allow create: if signedIn()
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.keys().hasOnly([
+          'uid', 'email', 'name', 'telegram', 'phone', 'planId', 'planName',
+          'days', 'price', 'status', 'createdAt'
+        ])
+        && request.resource.data.name is string
+        && request.resource.data.name.size() > 0
+        && request.resource.data.name.size() <= 120
+        && request.resource.data.telegram is string
+        && request.resource.data.telegram.size() <= 80
+        && request.resource.data.phone is string
+        && request.resource.data.phone.size() <= 40
+        && request.resource.data.planId is string
+        && request.resource.data.planName is string
+        && request.resource.data.days is number
+        && request.resource.data.price is number
+        && request.resource.data.status == 'pending'
+        && request.resource.data.createdAt is timestamp;
+      allow read, update, delete: if isAdmin();
+    }
+
+    // PRIME FX settings are read by the admin panel and written only by admins.
+    match /prime_fx_settings/{settingsId} {
+      allow read: if isAdmin();
+      allow write: if isAdmin();
+    }
+
+    // Admin-managed business modules. These are admin records, not customer wallets,
+    // automatic referrals, live broker orders, or payment verification services.
+    match /prime_fx_signals/{recordId} {
+      allow read, write: if isAdmin();
+    }
+
+    match /prime_academy_lessons/{recordId} {
+      allow read, write: if isAdmin();
+    }
+
+    match /prime_referral_rewards/{recordId} {
+      allow read, write: if isAdmin();
+    }
+
+    match /prime_wallet_ledger/{recordId} {
+      allow read, write: if isAdmin();
+    }
+
+    // Admin audit trail: clients cannot forge entries for another admin.
+    match /admin_activity_logs/{logId} {
+      allow read: if isAdmin();
+      allow create: if isAdmin()
+        && request.resource.data.actorUid == request.auth.uid
+        && request.resource.data.keys().hasOnly([
+          'actorUid', 'actorEmail', 'action', 'entity', 'details', 'createdAt'
+        ])
+        && request.resource.data.action is string
+        && request.resource.data.action.size() <= 100
+        && request.resource.data.entity is string
+        && request.resource.data.entity.size() <= 120
+        && request.resource.data.details is string
+        && request.resource.data.details.size() <= 500
+        && request.resource.data.createdAt is timestamp;
+      allow update, delete: if false;
+    }
+
+    // Default deny for all collections not explicitly listed above.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
