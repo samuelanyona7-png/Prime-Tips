@@ -98,13 +98,6 @@ header{
 .drawer-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
 .drawer-head .close{width:38px;height:38px;border-radius:10px;background:var(--card);border:1px solid var(--border);font-size:16px}
 .drawer-sep{height:1px;background:var(--border);margin:10px 0}
-.drawer-fx{margin:4px 0 8px;border-radius:12px;overflow:hidden}
-.drawer-fx summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:14px;padding:14px 16px;color:var(--text);font-weight:750;border-radius:10px;background:rgba(0,210,106,.09);border:1px solid rgba(0,210,106,.22)}
-.drawer-fx summary::-webkit-details-marker{display:none}
-.drawer-fx summary:after{content:'+';margin-left:auto;color:var(--green);font-size:20px}
-.drawer-fx[open] summary:after{content:'−'}
-.drawer-fx-links{display:grid;gap:3px;padding:7px 0 4px 18px}
-.drawer-fx-links a{font-size:14px!important;padding:11px 14px!important;border-left:2px solid rgba(0,210,106,.25);border-radius:0 9px 9px 0!important}
 
 .btn{
   display:inline-flex;align-items:center;justify-content:center;gap:8px;
@@ -731,7 +724,7 @@ footer{border-top:1px solid rgba(139,150,173,.14);background:rgba(5,7,13,.68)}
 .pfx-hero{position:relative;overflow:hidden;border:1px solid rgba(0,210,106,.28);border-radius:20px;padding:clamp(20px,4vw,32px);background:linear-gradient(125deg,#0b1424 0%,#0b2119 65%,#07130e 100%)}
 .pfx-hero:after{content:"";position:absolute;width:280px;height:280px;right:-90px;top:-120px;border-radius:50%;background:radial-gradient(circle,rgba(0,210,106,.2),transparent 68%);pointer-events:none}
 .pfx-hero>*{position:relative;z-index:1}.pfx-kicker{font-size:11px;font-weight:900;letter-spacing:1.2px;color:var(--green);text-transform:uppercase}.pfx-hero h1{font-size:clamp(27px,4.5vw,42px);line-height:1.08;letter-spacing:-1.2px;margin:9px 0 12px}.pfx-hero p{max-width:680px;color:var(--muted);font-size:14px}
-.pfx-chat{margin-top:18px}.pfx-chat-list{height:300px;overflow:auto;background:var(--bg3);border:1px solid var(--border2);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:9px}.pfx-chat-message{padding:9px 11px;border:1px solid var(--border);border-radius:10px;background:var(--card)}.pfx-chat-message strong{font-size:12px;color:var(--green)}.pfx-chat-message p{margin:4px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}.pfx-chat-form{display:flex;gap:8px;margin-top:10px}.pfx-chat-form input{flex:1;min-width:0;background:var(--bg3);border:1px solid var(--border2);border-radius:9px;color:var(--text);padding:11px}.pfx-chat-note{font-size:12px;color:var(--muted);margin-top:8px}.pfx-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:18px}.pfx-grid{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(250px,.8fr);gap:14px}.pfx-panel{background:var(--card);border:1px solid var(--border);border-radius:15px;padding:16px;min-width:0}.pfx-panel-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:13px;flex-wrap:wrap}.pfx-panel-head h2{font-size:15px;font-weight:850}.pfx-muted{font-size:12px;color:var(--muted);line-height:1.6}.pfx-chart-frame{height:480px;min-height:360px;overflow:hidden;border-radius:11px;background:#0b101b;border:1px solid var(--border)}.pfx-chart-frame iframe{width:100%;height:100%;border:0}.pfx-market-list{display:grid;gap:9px}.pfx-market{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:11px;border-radius:10px;background:var(--bg3);border:1px solid var(--border)}.pfx-market strong{font-size:13px}.pfx-market small{display:block;color:var(--muted);font-size:11px}.pfx-market i{color:var(--green)}.pfx-feature-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.pfx-feature{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:15px}.pfx-feature i{color:var(--green);font-size:17px;margin-bottom:10px}.pfx-feature h3{font-size:13px;margin-bottom:5px}.pfx-feature p{font-size:12px;color:var(--muted);line-height:1.55}.pfx-callout{padding:13px 15px;border:1px solid rgba(245,158,11,.28);background:rgba(245,158,11,.07);border-radius:11px;color:#f4d49a;font-size:12px;line-height:1.6}.pfx-pair-select{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.pfx-pair-select select{background:var(--bg3);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:8px 10px}.pfx-pill{display:inline-flex;align-items:center;gap:6px;border:1px solid rgba(0,210,106,.25);background:var(--green-soft);color:var(--green);padding:5px 9px;border-radius:999px;font-size:11px;font-weight:800}
+.pfx-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:18px}.pfx-grid{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(250px,.8fr);gap:14px}.pfx-panel{background:var(--card);border:1px solid var(--border);border-radius:15px;padding:16px;min-width:0}.pfx-panel-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:13px;flex-wrap:wrap}.pfx-panel-head h2{font-size:15px;font-weight:850}.pfx-muted{font-size:12px;color:var(--muted);line-height:1.6}.pfx-chart-frame{height:480px;min-height:360px;overflow:hidden;border-radius:11px;background:#0b101b;border:1px solid var(--border)}.pfx-chart-frame iframe{width:100%;height:100%;border:0}.pfx-market-list{display:grid;gap:9px}.pfx-market{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:11px;border-radius:10px;background:var(--bg3);border:1px solid var(--border)}.pfx-market strong{font-size:13px}.pfx-market small{display:block;color:var(--muted);font-size:11px}.pfx-market i{color:var(--green)}.pfx-feature-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.pfx-feature{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:15px}.pfx-feature i{color:var(--green);font-size:17px;margin-bottom:10px}.pfx-feature h3{font-size:13px;margin-bottom:5px}.pfx-feature p{font-size:12px;color:var(--muted);line-height:1.55}.pfx-callout{padding:13px 15px;border:1px solid rgba(245,158,11,.28);background:rgba(245,158,11,.07);border-radius:11px;color:#f4d49a;font-size:12px;line-height:1.6}.pfx-pair-select{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.pfx-pair-select select{background:var(--bg3);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:8px 10px}.pfx-pill{display:inline-flex;align-items:center;gap:6px;border:1px solid rgba(0,210,106,.25);background:var(--green-soft);color:var(--green);padding:5px 9px;border-radius:999px;font-size:11px;font-weight:800}
 @media(max-width:800px){.pfx-grid{grid-template-columns:1fr}.pfx-chart-frame{height:420px}}
 @media(max-width:560px){.pfx-feature-grid{grid-template-columns:1fr}.pfx-chart-frame{height:380px;min-height:330px}.pfx-hero{padding:20px}}
 
@@ -945,6 +938,8 @@ const state = {
   route: location.hash || "#/",
   filters: { date: "", search: "", league: "", type: "", odds: "" },
   adminTab: "predictions",
+  primeFxAdmin: { enabled: true, charts: true, demo: true, bot: false, chat: false, realAccount: false, subscriptionEnabled: true, price: 2000, days: 30, announcement: "", markets: "EURUSD, GBPUSD, USDJPY, XAUUSD, AUDUSD, USDCHF" },
+  primeFxAdminLoaded: false,
   adminUsers: [],
   communityPosts: [],
   communityComments: [],
@@ -1285,14 +1280,6 @@ function renderDrawerNav() {
   let html = links.map(([h, t, i]) =>
     `<a href="${h}" data-action="close-drawer"><i class="fa-solid ${i}"></i> ${t}</a>`
   ).join("");
-  html += `<details class="drawer-fx"><summary><i class="fa-solid fa-chart-line"></i> Prime FX (Forex)</summary><div class="drawer-fx-links">
-    <a href="#/prime-fx-pro" data-action="close-drawer"><i class="fa-solid fa-arrow-trend-up"></i> Forex Trading</a>
-    <a href="#/prime-fx-pro" data-action="close-drawer"><i class="fa-solid fa-chart-candlestick"></i> Live Forex Charts</a>
-    <a href="#/prime-fx-pro" data-action="close-drawer"><i class="fa-solid fa-robot"></i> Trading Bot</a>
-    <a href="#/prime-fx-pro" data-action="close-drawer"><i class="fa-solid fa-comments"></i> Real-Time Trading Chat</a>
-    <a href="#/prime-fx-pro" data-action="close-drawer"><i class="fa-solid fa-wallet"></i> Demo &amp; Real Account</a>
-    <a href="#/prime-fx-pro" data-action="close-drawer"><i class="fa-solid fa-crown"></i> PRIME FX PRO Subscription</a>
-  </div></details>`;
   html += `<div class="drawer-sep"></div>`;
   if (state.user) {
     html += `<a href="#/dashboard" data-action="close-drawer"><i class="fa-solid fa-user"></i> My Dashboard</a>`;
@@ -2192,21 +2179,12 @@ function viewPrimeFxPro(){
       <div class="section-head"><div><h2 class="section-title"><i class="fa-solid fa-flask"></i> PRIME FX PRO Demo</h2><p class="section-sub">A working local practice terminal with virtual funds.</p></div><span class="pfx-pill">FREE DEMO</span></div>
       ${pfxRenderDemo()}
     </section>
-    <section class="section pfx-chat" id="pfx-chat">
-      <div class="section-head"><div><h2 class="section-title"><i class="fa-solid fa-comments"></i> PRIME FX PRO Trading Chat</h2><p class="section-sub">Talk with other signed-in traders. Messages refresh automatically.</p></div><span class="pfx-pill" id="pfxChatStatus">Connecting…</span></div>
-      <div class="pfx-panel"><div class="pfx-chat-list" id="pfxChatMessages" aria-live="polite"><div class="pfx-empty">Loading trading chat…</div></div>
-      <form class="pfx-chat-form" id="pfxChatForm"><input id="pfxChatInput" maxlength="500" autocomplete="off" placeholder="Write a message (max 500 characters)" aria-label="Trading chat message" required><button class="btn btn-primary" type="submit" id="pfxChatSend">Send</button></form>
-      <p class="pfx-chat-note">Sign-in and verified email required. Do not share passwords, account credentials, private keys or payment details. Chat is for discussion, not guaranteed trading signals.</p></div>
-    </section>
     <section class="section">
       <div class="section-head"><div><h2 class="section-title"><i class="fa-solid fa-cubes"></i> Trading products</h2><p class="section-sub">Separate products and subscriptions are planned.</p></div></div>
-      <div id="pfxProductCatalog" class="pfx-feature-grid"><article class="pfx-feature"><h3>Loading separate subscriptions…</h3><p>Checking PRIME FX PRO and PRIME DERIV membership status.</p></article></div>
-      <div class="pfx-panel" style="margin-top:14px"><div class="pfx-panel-head"><h2>Activate a trading subscription</h2><span class="pfx-pill">M-PESA · PAYHERO</span></div>
-        <form id="pfxProductCheckoutForm" class="pfx-form-grid" style="margin-top:12px">
-          <div class="pfx-field"><label for="pfxProductChoice">Product</label><select id="pfxProductChoice" required><option value="prime_fx_pro">PRIME FX PRO</option><option value="prime_deriv">PRIME DERIV</option></select></div>
-          <div class="pfx-field"><label for="pfxProductPhone">M-Pesa phone number</label><input id="pfxProductPhone" inputmode="tel" autocomplete="tel" placeholder="07XXXXXXXX" required></div>
-          <div class="pfx-field" style="grid-column:1/-1"><button class="btn btn-primary" id="pfxProductPay" type="submit">Continue to M-Pesa payment</button><p class="pfx-muted" id="pfxProductPayStatus" aria-live="polite">Prices must be configured by the administrator before checkout can start.</p></div>
-        </form>
+      <div class="pfx-feature-grid">
+        <article class="pfx-feature"><i class="fa-solid fa-chart-candlestick"></i><h3>PRIME Forex Bot</h3><p>MT5 demo-only Expert Advisor prototype with EMA crossover, RSI confirmation, spread filter, stop-loss and take-profit.</p><span class="tag tag-pending">Demo prototype v1</span><p style="margin-top:10px"><a class="btn btn-primary btn-sm" href="PRIME_FX_PRO_MT5_DEMO_BOT_v1.zip" download><i class="fa-solid fa-download"></i> Download MT5 demo bot</a></p></article>
+        <article class="pfx-feature"><i class="fa-solid fa-arrow-trend-up"></i><h3>PRIME Deriv Bot</h3><p>Separate Deriv API demo integration, subject to official API and commercial-use requirements.</p><span class="tag tag-pending">In development</span></article>
+        <article class="pfx-feature"><i class="fa-solid fa-crown"></i><h3>Live membership</h3><p>Paid live bot access will be separate from football VIP. Live execution is not enabled in this version.</p><span class="tag tag-pending">Coming later</span></article>
       </div>
     </section>
     <section class="section">
@@ -2221,43 +2199,7 @@ function viewPrimeFxPro(){
     <div class="pfx-callout"><strong>Risk warning:</strong> Forex and derivatives trading involve substantial risk. This demo terminal is educational, runs in this browser and does not connect to a broker. Simulated results do not predict live results.</div>
   </section>`;
 }
-async function pfxChatApi(path,options={}){
-  if(!paymentApiConfigured())throw new Error("The website payment service URL has not been configured.");
-  const user=auth?.currentUser;if(!user)throw new Error("Please sign in to use the trading chat.");
-  if(!state.emailCodeVerified)throw new Error("Verify your email before using the trading chat.");
-  const send=async(force=false)=>{const headers=new Headers(options.headers||{});headers.set("Authorization","Bearer "+await user.getIdToken(force));if(options.body&&!headers.has("Content-Type"))headers.set("Content-Type","application/json");return fetch(PAYMENT_API_BASE.replace(/\/$/,"")+path,{...options,headers});};
-  let response=await send(false);if(response.status===401&&auth?.currentUser?.uid===user.uid)response=await send(true);
-  const data=await response.json().catch(()=>({}));if(!response.ok)throw new Error(data.detail||`Trading chat request failed (HTTP ${response.status}).`);return data;
-}
-async function loadPfxProductCatalog(){
-  const target=document.getElementById("pfxProductCatalog");if(!target)return;
-  try{const data=await pfxChatApi("/api/products/catalog");const products=Array.isArray(data.products)?data.products:[];
-    target.innerHTML=products.map(p=>{const live=p.live||{},demo=p.demo||{};const active=!!live.active;const configured=!!live.subscription_configured;const price=configured?`KSh ${Number(live.price_kes||0).toLocaleString()}`:"Price not configured";return `<article class="pfx-feature"><i class="fa-solid ${p.product==="prime_deriv"?"fa-arrow-trend-up":"fa-chart-candlestick"}"></i><h3>${esc(p.title||p.product)}</h3><p>Free limited demo: ${demo.available?"Available":"Unavailable"}. Separate paid subscription for real-account features.</p><p><strong>${active?"Subscription active":price}</strong>${configured?` · ${Number(live.duration_days||30)} days`:""}</p><span class="tag ${active?"tag-success":"tag-pending"}">${active?"ACTIVE UNTIL "+esc(live.expires_at||""):configured?"CHECKOUT AVAILABLE":"ADMIN PRICE SETUP REQUIRED"}</span></article>`;}).join("")||'<article class="pfx-feature"><h3>Trading products unavailable</h3><p>Could not load product memberships.</p></article>';
-  }catch(err){target.innerHTML=`<article class="pfx-feature"><h3>Sign in to view subscriptions</h3><p>${esc(err.message||"Please sign in and verify your email.")}</p></article>`;}
-}
-let pfxChatTimer=null;
-let pfxChatLastId=0;
-let pfxChatBusy=false;
-function pfxRenderChatMessages(messages,replace=false){
-  const list=document.getElementById("pfxChatMessages");if(!list)return;
-  if(replace)list.innerHTML="";
-  for(const m of messages||[]){const id=Number(m.id)||0;if(id<=pfxChatLastId)continue;pfxChatLastId=Math.max(pfxChatLastId,id);const item=document.createElement("article");item.className="pfx-chat-message";const author=document.createElement("strong");author.textContent=String(m.author_name||"Trader");const body=document.createElement("p");body.textContent=String(m.message||"");const time=document.createElement("small");time.className="pfx-muted";const d=new Date(m.created_at);time.textContent=Number.isNaN(d.getTime())?"":d.toLocaleTimeString();item.append(author,body,time);list.appendChild(item);}
-  if(!list.children.length)list.innerHTML='<div class="pfx-empty">No messages yet. Start the conversation.</div>';
-  list.scrollTop=list.scrollHeight;
-}
-async function pfxLoadChat(initial=false){
-  if(pfxChatBusy||parseRoute().base!=="prime-fx-pro")return;pfxChatBusy=true;
-  try{const data=await pfxChatApi("/api/pfx/chat?after_id="+(initial?0:pfxChatLastId));pfxRenderChatMessages(data.messages||[],initial);const status=document.getElementById("pfxChatStatus");if(status)status.textContent="Connected · auto-refresh";}
-  catch(err){const status=document.getElementById("pfxChatStatus");if(status)status.textContent=err.message||"Sign in required";const list=document.getElementById("pfxChatMessages");if(list&&!pfxChatLastId)list.innerHTML='<div class="pfx-empty">'+esc(err.message||"Sign in to access the trading chat.")+'</div>';}
-  finally{pfxChatBusy=false;}
-}
-function initPrimeFxChat(){
-  if(pfxChatTimer){clearInterval(pfxChatTimer);pfxChatTimer=null;}pfxChatLastId=0;
-  pfxLoadChat(true);pfxChatTimer=setInterval(()=>pfxLoadChat(false),3000);
-}
-function stopPrimeFxChat(){if(pfxChatTimer){clearInterval(pfxChatTimer);pfxChatTimer=null;}}
 function initPrimeFxChart(){
-  initPrimeFxChat();loadPfxProductCatalog();
   const frame=document.getElementById("pfxTradingView");
   const symbol=document.getElementById("pfxSymbol");
   const interval=document.getElementById("pfxInterval");
@@ -3117,6 +3059,7 @@ function viewAdmin() {
       <button class="admin-tab ${state.adminTab === "telegram" ? "active" : ""}" data-action="admin-tab" data-tab="telegram"><i class="fa-brands fa-telegram"></i> Telegram Membership</button>
       <button class="admin-tab ${state.adminTab === "settings" ? "active" : ""}" data-action="admin-tab" data-tab="settings"><i class="fa-solid fa-gear"></i> Settings</button>
       <button class="admin-tab ${state.adminTab === "appearance" ? "active" : ""}" data-action="admin-tab" data-tab="appearance"><i class="fa-solid fa-palette"></i> Prediction Appearance</button>
+      <button class="admin-tab ${state.adminTab === "prime-fx" ? "active" : ""}" data-action="admin-tab" data-tab="prime-fx"><i class="fa-solid fa-chart-line"></i> PRIME FX PRO</button>
     </div>`;
 
   let content = "";
@@ -3126,6 +3069,7 @@ function viewAdmin() {
   else if (state.adminTab === "vip") content = adminVipManagement();
   else if (state.adminTab === "telegram") content = adminTelegramMembership();
   else if (state.adminTab === "appearance") content = adminPredictionAppearance();
+  else if (state.adminTab === "prime-fx") content = adminPrimeFxSettings();
   else content = adminSettings();
 
   return `<section class="section">
@@ -3590,6 +3534,45 @@ async function savePredictionAppearance() {
   }
 }
 
+function adminPrimeFxSettings() {
+  const c = state.primeFxAdmin;
+  const check = (id, label, value, note) => `<label class="check-row" style="align-items:flex-start"><input type="checkbox" id="${id}" ${value ? "checked" : ""}><span><b>${label}</b><small style="display:block;color:var(--muted);margin-top:3px">${note}</small></span></label>`;
+  return `<div class="chart-card" style="max-width:900px">
+    <div class="admin-head"><div><h3><i class="fa-solid fa-sliders" style="color:var(--green)"></i> PRIME FX PRO controls</h3><p class="sub">Manage the FX section separately from football VIP. Changes are saved to the website settings.</p></div><button class="btn btn-ghost btn-sm" data-action="prime-fx-refresh"><i class="fa-solid fa-rotate"></i> Reload</button></div>
+    <form id="primeFxAdminForm" style="display:flex;flex-direction:column;gap:16px">
+      <div class="form-grid">
+        ${check("fxEnabled","Enable PRIME FX PRO","${c.enabled}" === "true","Main FX section availability")}
+        ${check("fxCharts","Live market charts","${c.charts}" === "true","Show the embedded TradingView charts")}
+        ${check("fxDemo","Demo trading","${c.demo}" === "true","Allow the local virtual-money simulator")}
+        ${check("fxBot","Trading bot section","${c.bot}" === "true","Show the trading-bot feature area; does not activate broker execution")}
+        ${check("fxChat","Real-time trading chat","${c.chat}" === "true","Enable the chat feature only when a chat service is connected")}
+        ${check("fxRealAccount","Real-account connection","${c.realAccount}" === "true","Display real-account connection option; no live orders are enabled by this switch")}
+        ${check("fxSubEnabled","PRIME FX PRO subscription","${c.subscriptionEnabled}" === "true","Enable paid FX membership settings")}
+      </div>
+      <div class="form-grid">
+        <div class="field"><label for="fxPrice">Subscription price (KSh)</label><input id="fxPrice" type="number" min="0" step="1" value="${esc(c.price)}"></div>
+        <div class="field"><label for="fxDays">Subscription duration (days)</label><input id="fxDays" type="number" min="1" max="3650" step="1" value="${esc(c.days)}"></div>
+      </div>
+      <div class="field"><label for="fxMarkets">Markets / symbols (comma separated)</label><textarea id="fxMarkets" rows="3">${esc(c.markets)}</textarea><small class="sub">Example: EURUSD, GBPUSD, USDJPY, XAUUSD, BTCUSD, US500. A symbol appears only if the chart provider supports it.</small></div>
+      <div class="field"><label for="fxAnnouncement">PRIME FX announcement</label><textarea id="fxAnnouncement" rows="3" placeholder="Optional message shown to FX members">${esc(c.announcement)}</textarea></div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn btn-primary" type="submit"><i class="fa-solid fa-floppy-disk"></i> Save PRIME FX settings</button><span class="sub" style="align-self:center">Last loaded: ${state.primeFxAdminLoaded ? "saved settings" : "default settings"}</span></div>
+    </form>
+    <div class="pfx-callout" style="margin-top:16px"><b>Important:</b> These controls manage website visibility and subscription settings. Live broker execution, a trading bot, and real-time chat still require their respective secure backend/provider integrations; enabling a switch does not create those services.</div>
+  </div>`;
+}
+
+async function loadPrimeFxAdminSettings() {
+  if (!state.isAdmin) return;
+  try {
+    const snap = await getDoc(doc(db, "prime_fx_settings", "main"));
+    if (snap.exists()) state.primeFxAdmin = { ...state.primeFxAdmin, ...snap.data() };
+    state.primeFxAdminLoaded = true;
+  } catch (err) {
+    console.error("Could not load PRIME FX settings", err);
+    toast("Could not load PRIME FX settings: " + err.message, "error");
+  }
+}
+
 /* =====================================================================
    ADMIN: PREDICTION FORM
    ===================================================================== */
@@ -3656,7 +3639,7 @@ function adminPredForm(p = null) {
     </div>
     <div class="modal-foot">
       <button class="btn btn-ghost" data-action="modal-close">Cancel</button>
-      <button class="btn btn-primary" id="savePred"><i class="fa-solid fa-floppy-disk"></i> ${isEdit ? "Update" : "Save"} Prediction</button>
+      <button type="button" class="btn btn-primary" id="savePred"><i class="fa-solid fa-floppy-disk"></i> ${isEdit ? "Update" : "Save"} Prediction</button>
     </div>`;
 }
 
@@ -3761,6 +3744,9 @@ async function openPredForm(id = null) {
 }
 
 async function savePred(existing) {
+  if (!state.isAdmin || !state.user) { toast("Admin access required.", "error"); return; }
+  const saveButton = $("#savePred");
+  if (saveButton?.disabled) return;
   const fieldValue = (selector, previous = "") => {
     const value = $(selector).value.trim();
     return value || (existing ? String(previous ?? "") : "");
@@ -3811,6 +3797,7 @@ async function savePred(existing) {
     h2h: fieldValue("#pH2h", existing?.h2h),
     updatedAt: serverTimestamp()
   };
+  if (saveButton) { saveButton.disabled = true; saveButton.dataset.originalText = saveButton.innerHTML; saveButton.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Saving…'; }
   try {
     if (existing) {
       await updateDoc(doc(db, "predictions", existing.id), data);
@@ -3824,6 +3811,9 @@ async function savePred(existing) {
   } catch (e) {
     console.error(e);
     toast("Save failed: " + e.message, "error");
+  } finally {
+    const button = $("#savePred");
+    if (button) { button.disabled = false; button.innerHTML = button.dataset.originalText || '<i class="fa-solid fa-floppy-disk"></i> Save Prediction'; }
   }
 }
 
@@ -4407,8 +4397,10 @@ document.addEventListener("click", async (e) => {
     renderCurrent();
     if (state.adminTab === "vip") loadAdminVipData();
     if (state.adminTab === "telegram") loadTelegramMembership(true).then(renderCurrent);
+    if (state.adminTab === "prime-fx") loadPrimeFxAdminSettings().then(renderCurrent);
     return;
   }
+  if (action === "prime-fx-refresh") { loadPrimeFxAdminSettings().then(renderCurrent); return; }
   if (action === "refresh-vip") {
     state.adminVip.loaded = false;
     loadAdminVipData(true);
@@ -4603,8 +4595,21 @@ document.addEventListener("change", (e) => {
    FORM SUBMITS
    ===================================================================== */
 document.addEventListener("submit", async (e) => {
-  if(e.target.id==="pfxProductCheckoutForm"){e.preventDefault();const button=document.getElementById("pfxProductPay"),status=document.getElementById("pfxProductPayStatus");button.disabled=true;status.textContent="Starting secure M-Pesa request…";try{const product=document.getElementById("pfxProductChoice").value;const phone=document.getElementById("pfxProductPhone").value.trim();const order=await pfxChatApi("/api/products/checkout",{method:"POST",body:JSON.stringify({product,phone})});status.textContent="STK Push sent. Approve the request on your phone. Waiting for PayHero confirmation…";let final=false;for(let i=0;i<36;i++){await new Promise(resolve=>setTimeout(resolve,5000));const result=await pfxChatApi("/api/products/order-status",{method:"POST",body:JSON.stringify({reference:order.reference})});if(result.status==="PAID"){status.textContent="Payment confirmed. Your "+(product==="prime_deriv"?"PRIME DERIV":"PRIME FX PRO")+" subscription is active.";final=true;await loadPfxProductCatalog();break;}if(result.status==="FAILED"){status.textContent="Payment failed or was cancelled. Please try again.";final=true;break;}}if(!final)status.textContent="Payment is still pending. You can revisit this page to check your subscription.";}catch(err){status.textContent=err.message||"Could not start payment.";}finally{button.disabled=false;}return;}
-  if(e.target.id==="pfxChatForm"){e.preventDefault();const input=document.getElementById("pfxChatInput"),button=document.getElementById("pfxChatSend");const message=(input?.value||"").trim();if(!message)return;button.disabled=true;try{await pfxChatApi("/api/pfx/chat",{method:"POST",body:JSON.stringify({message})});input.value="";await pfxLoadChat(false);}catch(err){toast(err.message||"Could not send chat message.","error");}finally{button.disabled=false;}return;}
+  if (e.target.id === "primeFxAdminForm") {
+    e.preventDefault();
+    if (!state.isAdmin || !state.user) { toast("Admin access required.", "error"); return; }
+    const button = e.target.querySelector('button[type="submit"]');
+    const old = button.innerHTML; button.disabled = true; button.textContent = "Saving…";
+    const price = Number($("#fxPrice").value), days = Number($("#fxDays").value);
+    if (!Number.isFinite(price) || price < 0 || !Number.isInteger(days) || days < 1 || days > 3650) {
+      toast("Enter a valid subscription price and duration.", "error"); button.disabled = false; button.innerHTML = old; return;
+    }
+    const config = { enabled: $("#fxEnabled").checked, charts: $("#fxCharts").checked, demo: $("#fxDemo").checked, bot: $("#fxBot").checked, chat: $("#fxChat").checked, realAccount: $("#fxRealAccount").checked, subscriptionEnabled: $("#fxSubEnabled").checked, price, days, markets: $("#fxMarkets").value.trim(), announcement: $("#fxAnnouncement").value.trim(), updatedAt: serverTimestamp(), updatedBy: state.user.uid };
+    try { await setDoc(doc(db, "prime_fx_settings", "main"), config, { merge: true }); state.primeFxAdmin = { ...state.primeFxAdmin, ...config }; state.primeFxAdminLoaded = true; toast("PRIME FX PRO settings saved.", "success"); }
+    catch (err) { console.error(err); toast("Could not save PRIME FX settings: " + err.message, "error"); }
+    finally { button.disabled = false; button.innerHTML = old; }
+    return;
+  }
   if(e.target.id==="telegramMembershipPlansForm"){e.preventDefault();if(!state.isAdmin)return;const f=e.target;const plans=state.telegramMembership.plans.map((p,i)=>({id:f.elements[`id_${i}`].value,name:f.elements[`name_${i}`].value.trim(),days:Number(f.elements[`days_${i}`].value),price:Number(f.elements[`price_${i}`].value),active:f.elements[`active_${i}`].checked}));if(plans.some(p=>!p.name||!Number.isInteger(p.days)||p.days<1||!Number.isFinite(p.price)||p.price<1)){toast("Check all plan names, durations and prices.","error");return;}try{await setDoc(doc(db,"telegram_membership_settings","main"),{plans,updatedAt:serverTimestamp(),updatedBy:state.user.uid},{merge:true});state.telegramMembership.plans=plans;toast("Telegram membership prices saved.","success");renderCurrent();}catch(err){toast("Could not save prices: "+err.message,"error");}return;}
   if(e.target.id==="communityPostForm"){e.preventDefault();const btn=e.target.querySelector('button[type="submit"]');btn.disabled=true;const old=btn.innerHTML;btn.textContent="Uploading and publishing…";try{await communityPublish(e.target);}catch(err){toast("Could not publish post: "+err.message,"error");}finally{btn.disabled=false;btn.innerHTML=old;}return;}
   if(e.target.id==="communitySettingsForm"){e.preventDefault();if(!state.isAdmin)return;try{await setDoc(doc(db,"community_settings","main"),{commentsEnabled:$("#communityCommentsEnabled").checked,commentAccess:$("#communityCommentAccess").value,requireApproval:$("#communityRequireApproval").checked,updatedAt:serverTimestamp(),updatedBy:state.user.uid},{merge:true});toast("Community comment settings saved.","success");}catch(err){toast("Could not save settings: "+err.message,"error");}return;}
@@ -4808,7 +4813,7 @@ $("#siteLogo").addEventListener("dblclick", (e) => {
    AFTER RENDER — focus restore + chart
    ===================================================================== */
 function afterRender() {
-  if (parseRoute().base === "prime-fx-pro") initPrimeFxChart(); else stopPrimeFxChat();
+  if (parseRoute().base === "prime-fx-pro") initPrimeFxChart();
   if(parseRoute().base==="earnings") loadPteEarningsHub();
   if(parseRoute().base==="community"){const postId=new URLSearchParams(location.hash.split("?")[1]||"").get("post");if(postId)document.querySelector(`[data-post="${CSS.escape(postId)}"]`)?.scrollIntoView({behavior:"smooth",block:"center"});}
   if (location.hash === "#/admin" && state.adminTab === "appearance") updateAppearancePreview();
