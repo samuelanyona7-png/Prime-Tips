@@ -1277,6 +1277,7 @@ function renderDrawerNav() {
     ["#/results", "Results", "fa-chart-line"],
     ["#/community", "Community", "fa-comments"],
     ["#/earnings", "Earnings Hub", "fa-store"],
+    ["#/prime-fx-pro", "PRIME FX PRO", "fa-chart-line"],
     ["#/about", "About", "fa-circle-info"],
     ["#/contact", "Contact", "fa-envelope"],
     ["#/responsible", "Responsible Betting", "fa-shield-heart"]
@@ -3163,7 +3164,7 @@ function adminPredictions() {
     </div>
     <div class="admin-head">
       <div style="color:var(--muted);font-size:13px">${list.length} prediction record${list.length === 1 ? "" : "s"}</div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn-ghost" data-action="admin-bulk-pred"><i class="fa-solid fa-paste"></i> Add Multiple</button><button class="btn btn-primary" data-action="admin-new-pred"><i class="fa-solid fa-plus"></i> Add Prediction</button></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn btn-ghost" data-action="admin-bulk-pred"><i class="fa-solid fa-paste"></i> Add Multiple</button><button type="button" id="adminNewPredictionBtn" class="btn btn-primary" data-action="admin-new-pred"><i class="fa-solid fa-plus"></i> Add Prediction</button></div>
     </div>
     ${list.length ? `<div class="table-wrap"><table>
       <thead><tr>
@@ -4534,9 +4535,14 @@ document.addEventListener("click", async (e) => {
   if (action === "business-add") { openBusinessRecord(t.dataset.kind); return; }
   if (action === "business-edit") { const row=(state.businessData[t.dataset.kind]||[]).find(x=>x.id===t.dataset.id); if(row) openBusinessRecord(t.dataset.kind,row); return; }
   if (action === "business-delete") { if(!(await confirmDialog("Delete this record permanently?","Delete record"))) return; const names={signals:"prime_fx_signals",academy:"prime_academy_lessons",referrals:"prime_referral_rewards",wallet:"prime_wallet_ledger"}; try { await deleteDoc(doc(db,names[t.dataset.kind],t.dataset.id)); await logAdminAction("Deleted", t.dataset.kind, t.dataset.id); await loadBusinessModule(t.dataset.kind); renderCurrent(); toast("Record deleted.","success"); } catch(err){toast("Could not delete record: "+err.message,"error");} return; }
-  if (action === "admin-new-pred") { openPredForm(null); return; }
-  if (action === "admin-bulk-pred") { openBulkPredForm(); return; }
-  if (action === "admin-edit-pred") { openPredForm(t.dataset.id); return; }
+  if (action === "admin-new-pred") {
+    e.preventDefault();
+    try { await openPredForm(null); }
+    catch (err) { console.error("Could not open Add Prediction form", err); toast("Could not open prediction form: " + (err?.message || err), "error"); }
+    return;
+  }
+  if (action === "admin-bulk-pred") { e.preventDefault(); openBulkPredForm(); return; }
+  if (action === "admin-edit-pred") { e.preventDefault(); await openPredForm(t.dataset.id); return; }
   if (action === "admin-settle") { openSettleForm(t.dataset.id); return; }
   if (action === "admin-toggle-pub") {
     const p = state.predictions.find(x => x.id === t.dataset.id);
