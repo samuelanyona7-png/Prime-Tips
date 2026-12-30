@@ -98,6 +98,13 @@ header{
 .drawer-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
 .drawer-head .close{width:38px;height:38px;border-radius:10px;background:var(--card);border:1px solid var(--border);font-size:16px}
 .drawer-sep{height:1px;background:var(--border);margin:10px 0}
+.drawer-fx{margin:4px 0 8px;border-radius:12px;overflow:hidden}
+.drawer-fx summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:14px;padding:14px 16px;color:var(--text);font-weight:750;border-radius:10px;background:rgba(0,210,106,.09);border:1px solid rgba(0,210,106,.22)}
+.drawer-fx summary::-webkit-details-marker{display:none}
+.drawer-fx summary:after{content:'+';margin-left:auto;color:var(--green);font-size:20px}
+.drawer-fx[open] summary:after{content:'−'}
+.drawer-fx-links{display:grid;gap:3px;padding:7px 0 4px 18px}
+.drawer-fx-links a{font-size:14px!important;padding:11px 14px!important;border-left:2px solid rgba(0,210,106,.25);border-radius:0 9px 9px 0!important}
 
 .btn{
   display:inline-flex;align-items:center;justify-content:center;gap:8px;
@@ -1278,6 +1285,14 @@ function renderDrawerNav() {
   let html = links.map(([h, t, i]) =>
     `<a href="${h}" data-action="close-drawer"><i class="fa-solid ${i}"></i> ${t}</a>`
   ).join("");
+  html += `<details class="drawer-fx"><summary><i class="fa-solid fa-chart-line"></i> Prime FX (Forex)</summary><div class="drawer-fx-links">
+    <a href="#/prime-fx-pro" data-action="close-drawer"><i class="fa-solid fa-arrow-trend-up"></i> Forex Trading</a>
+    <a href="#/prime-fx-pro" data-action="close-drawer"><i class="fa-solid fa-chart-candlestick"></i> Live Forex Charts</a>
+    <a href="#/prime-fx-pro" data-action="close-drawer"><i class="fa-solid fa-robot"></i> Trading Bot</a>
+    <a href="#/prime-fx-pro" data-action="close-drawer"><i class="fa-solid fa-comments"></i> Real-Time Trading Chat</a>
+    <a href="#/prime-fx-pro" data-action="close-drawer"><i class="fa-solid fa-wallet"></i> Demo &amp; Real Account</a>
+    <a href="#/prime-fx-pro" data-action="close-drawer"><i class="fa-solid fa-crown"></i> PRIME FX PRO Subscription</a>
+  </div></details>`;
   html += `<div class="drawer-sep"></div>`;
   if (state.user) {
     html += `<a href="#/dashboard" data-action="close-drawer"><i class="fa-solid fa-user"></i> My Dashboard</a>`;
