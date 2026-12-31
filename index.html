@@ -3687,8 +3687,8 @@ function adminPredForm(p = null) {
               ${["pending", "won", "lost", "void"].map(s => `<option value="${s}" ${(p.status || "pending") === s ? "selected" : ""}>${s.charAt(0).toUpperCase() + s.slice(1)}</option>`).join("")}
             </select>
           </div>
-          <div class="field"><label>Actual Home Score</label><input type="number" id="pHomeScore" min="0" step="1" value="${p.homeScore ?? liveScore?.home ?? ""}"></div>
-          <div class="field"><label>Actual Away Score</label><input type="number" id="pAwayScore" min="0" step="1" value="${p.awayScore ?? liveScore?.away ?? ""}"></div>
+          <div class="field"><label>Actual Home Score</label><input type="number" id="pHomeScore" min="0" step="1" value="${p.homeScore ?? ""}"></div>
+          <div class="field"><label>Actual Away Score</label><input type="number" id="pAwayScore" min="0" step="1" value="${p.awayScore ?? ""}"></div>
           <div class="field"><label>Predicted Home Goals</label><input type="number" id="pPredictedHomeScore" min="0" step="1" value="${p.predictedHomeScore ?? ""}"></div>
           <div class="field"><label>Predicted Away Goals</label><input type="number" id="pPredictedAwayScore" min="0" step="1" value="${p.predictedAwayScore ?? ""}"></div>
         </div>
