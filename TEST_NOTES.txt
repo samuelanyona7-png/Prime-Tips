@@ -1,0 +1,11 @@
+PRIME TIPS EMPIRE - COMPLETE TEST HTML
+
+1. Upload index.html to the existing website repository, replacing the current index.html only after keeping a backup.
+2. Keep the existing backend repository and Render service unchanged.
+3. Keep the existing Firebase project configuration in this file.
+4. Sign in to PRIME TIPS EMPIRE before testing cloud-saved PRIME FX PRO demo trades.
+5. Demo trade records use Firestore collection/document path: prime_fx_demo_accounts/{uid}.
+   Firestore rules must allow a signed-in user to read/write only their own document.
+6. Forex charts are embedded from TradingView; data availability/delay depends on TradingView and symbol provider.
+7. AI bots, Deriv live data, verified signal generation, bot checkout/entitlements, and live broker execution are not activated in this HTML. They require secure API/backend integration and are clearly marked as not connected in the interface. No fake signals or performance are displayed.
+8. No second main.py is included or required by this HTML package.

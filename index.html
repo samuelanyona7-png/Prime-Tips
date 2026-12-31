@@ -728,6 +728,50 @@ footer{border-top:1px solid rgba(139,150,173,.14);background:rgba(5,7,13,.68)}
 @media(max-width:800px){.pfx-grid{grid-template-columns:1fr}.pfx-chart-frame{height:420px}}
 @media(max-width:560px){.pfx-feature-grid{grid-template-columns:1fr}.pfx-chart-frame{height:380px;min-height:330px}.pfx-hero{padding:20px}}
 
+
+/* PRIME FX PRO — risk and position calculator */
+.pfx-tools-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.pfx-tool-card{background:var(--card);border:1px solid var(--border);border-radius:15px;padding:16px;min-width:0}.pfx-tool-card h3{font-size:15px;margin-bottom:5px}.pfx-tool-card p{font-size:12px;color:var(--muted);margin-bottom:12px}.pfx-tool-fields{display:grid;grid-template-columns:1fr 1fr;gap:9px}.pfx-tool-fields label{font-size:11px;color:var(--muted);display:grid;gap:5px}.pfx-tool-fields input,.pfx-tool-fields select{width:100%;min-width:0;padding:10px;border-radius:8px;border:1px solid var(--border2);background:var(--bg3);color:var(--text)}.pfx-tool-result{margin-top:12px;padding:12px;border-radius:10px;border:1px solid rgba(0,210,106,.25);background:rgba(0,210,106,.07);font-size:13px}.pfx-tool-result strong{color:var(--green)}
+@media(max-width:650px){.pfx-tools-grid{grid-template-columns:1fr}.pfx-tool-fields{grid-template-columns:1fr 1fr}}
+/* PRIME FX PRO — professional workspace foundation */
+.pfx-workspace-nav{display:flex;gap:7px;overflow-x:auto;padding:3px 1px 8px;scrollbar-width:thin}
+.pfx-workspace-nav a{white-space:nowrap;padding:9px 13px;border:1px solid var(--border);border-radius:10px;background:var(--card);color:var(--muted);font-size:12px;font-weight:800}
+.pfx-workspace-nav a:hover{color:var(--green);border-color:rgba(0,210,106,.45);background:var(--green-soft)}
+.pfx-overview{display:grid;gap:13px}
+.pfx-overview-head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.pfx-overview-head h2{font-size:18px;letter-spacing:-.4px}
+.pfx-overview-head p{color:var(--muted);font-size:12px;margin-top:3px}
+.pfx-stat-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.pfx-stat-card{min-width:0;padding:14px;border:1px solid var(--border);border-radius:13px;background:linear-gradient(145deg,var(--card),var(--bg3))}
+.pfx-stat-card .pfx-stat-label{display:flex;align-items:center;gap:7px;color:var(--muted);font-size:11px;font-weight:750}
+.pfx-stat-card .pfx-stat-value{display:block;margin-top:9px;font-size:clamp(17px,2.3vw,23px);font-weight:900;letter-spacing:-.6px}
+.pfx-stat-card .pfx-stat-note{display:block;margin-top:3px;color:var(--muted2);font-size:10px}
+.pfx-overview-grid{display:grid;grid-template-columns:1.25fr .75fr;gap:13px}
+.pfx-status-list{display:grid;gap:9px}
+.pfx-status-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 12px;border:1px solid var(--border);border-radius:10px;background:var(--bg3)}
+.pfx-status-row strong{display:block;font-size:12px}
+.pfx-status-row small{display:block;color:var(--muted);font-size:10px;margin-top:2px}
+.pfx-status-tag{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:5px 8px;background:rgba(245,158,11,.1);color:#fbbf24;font-size:9px;font-weight:850;white-space:nowrap}
+.pfx-status-tag:before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.pfx-market-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.pfx-market-tile{padding:13px;border:1px solid var(--border);border-radius:12px;background:var(--bg3);min-width:0}
+.pfx-market-tile strong{display:block;font-size:12px}
+.pfx-market-tile span{display:block;color:var(--muted);font-size:10px;margin-top:3px}
+.pfx-market-tile em{display:inline-block;margin-top:9px;color:var(--muted2);font-size:9px;font-style:normal;font-weight:800}
+.pfx-market-tile.deriv{border-color:rgba(59,130,246,.2)}
+.pfx-bot-market{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.pfx-bot-card{display:flex;flex-direction:column;gap:10px;padding:16px;border:1px solid var(--border);border-radius:15px;background:linear-gradient(150deg,var(--card),var(--bg3));min-width:0}
+.pfx-bot-card:hover{border-color:rgba(0,210,106,.38);transform:translateY(-1px);transition:.18s}
+.pfx-bot-icon{width:39px;height:39px;display:grid;place-items:center;border-radius:11px;background:var(--green-soft);color:var(--green);font-size:16px}
+.pfx-bot-card h3{font-size:14px}
+.pfx-bot-card p{font-size:11px;color:var(--muted);line-height:1.6;flex:1}
+.pfx-bot-meta{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.pfx-bot-state{font-size:9px;font-weight:850;color:#fbbf24;background:rgba(245,158,11,.1);border-radius:999px;padding:5px 8px}
+.pfx-bot-card .btn{align-self:flex-start}
+.pfx-section-anchor{scroll-margin-top:82px}
+.pfx-note-strip{padding:12px 14px;border:1px solid rgba(59,130,246,.22);border-radius:12px;background:rgba(59,130,246,.07);color:#b8c9e8;font-size:11px;line-height:1.6}
+@media(max-width:850px){.pfx-stat-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.pfx-overview-grid{grid-template-columns:1fr}.pfx-bot-market{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.pfx-market-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.pfx-bot-market{grid-template-columns:1fr}.pfx-stat-card{padding:11px}.pfx-workspace-nav a{padding:8px 10px}.pfx-overview-head h2{font-size:16px}}
+
 </style>
 </head>
 <body>
@@ -2068,16 +2112,24 @@ const PFX_DEMO_KEY = "pte_prime_fx_demo_v1";
 const PFX_START_BALANCE = 10000;
 let pfxDirection = "BUY";
 
-function pfxLoadDemo(){
-  try{
-    const raw=localStorage.getItem(PFX_DEMO_KEY);
-    if(!raw)return {balance:PFX_START_BALANCE,open:[],history:[]};
-    const data=JSON.parse(raw);
-    return {balance:Number.isFinite(Number(data.balance))?Number(data.balance):PFX_START_BALANCE,open:Array.isArray(data.open)?data.open:[],history:Array.isArray(data.history)?data.history:[]};
-  }catch(_){return {balance:PFX_START_BALANCE,open:[],history:[]};}
+let pfxDemoCache={balance:PFX_START_BALANCE,open:[],history:[]};
+let pfxDemoLoadedUid="";
+let pfxDemoUnsub=null;
+function pfxCleanDemo(data){return {balance:Number.isFinite(Number(data?.balance))?Number(data.balance):PFX_START_BALANCE,open:Array.isArray(data?.open)?data.open:[],history:Array.isArray(data?.history)?data.history:[]};}
+function pfxLoadDemo(){return pfxDemoCache;}
+async function pfxLoadDemoCloud(){
+  if(!state.user?.uid){if(pfxDemoUnsub){pfxDemoUnsub();pfxDemoUnsub=null;}pfxDemoCache={balance:PFX_START_BALANCE,open:[],history:[]};pfxDemoLoadedUid="";return;}
+  const uid=state.user.uid;if(pfxDemoLoadedUid===uid&&pfxDemoUnsub)return;
+  pfxDemoCache={balance:PFX_START_BALANCE,open:[],history:[]};
+  if(pfxDemoUnsub){pfxDemoUnsub();pfxDemoUnsub=null;}
+  pfxDemoLoadedUid=uid;
+  const ref=doc(db,"prime_fx_demo_accounts",uid);
+  pfxDemoUnsub=onSnapshot(ref,snap=>{pfxDemoCache=snap.exists()?pfxCleanDemo(snap.data()):{balance:PFX_START_BALANCE,open:[],history:[]};if(parseRoute().base==="prime-fx-pro")renderCurrent();},err=>{console.error("PRIME FX demo sync failed",err);toast("Cloud sync unavailable. Check Firestore rules for PRIME FX demo accounts.","error");});
 }
-function pfxSaveDemo(data){
-  try{localStorage.setItem(PFX_DEMO_KEY,JSON.stringify(data));return true;}catch(_){toast("This browser could not save demo data. Check storage settings.","error");return false;}
+async function pfxSaveDemo(data){
+  if(!state.user?.uid){toast("Sign in and verify your email to save demo trades to your cloud account.","error");return false;}
+  try{pfxDemoCache=pfxCleanDemo(data);await setDoc(doc(db,"prime_fx_demo_accounts",state.user.uid),{...pfxDemoCache,uid:state.user.uid,updatedAt:serverTimestamp()});return true;}
+  catch(err){console.error("PRIME FX cloud save failed",err);toast("Could not save to cloud. Check Firestore rules for PRIME FX demo accounts.","error");return false;}
 }
 function pfxMoney(value){return (Number(value)||0).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2});}
 function pfxPairLabel(symbol){return ({EURUSD:"EUR/USD",GBPUSD:"GBP/USD",AUDUSD:"AUD/USD",XAUUSD:"XAU/USD"})[symbol]||symbol;}
@@ -2092,7 +2144,7 @@ function pfxRenderDemo(){
   return `<section class="pfx-demo-layout" id="pfx-demo-engine">
     <div class="pfx-panel">
       <div class="pfx-panel-head"><div><h2><i class="fa-solid fa-flask" style="color:var(--green)"></i> Demo trading terminal</h2><div class="pfx-muted">Practice with virtual funds only. No broker orders are sent.</div></div><span class="pfx-pill">FREE DEMO</span></div>
-      <div class="pfx-balance"><div><div class="pfx-muted">Virtual account balance</div><strong id="pfxBalance">$${pfxMoney(data.balance)}</strong><div class="pfx-muted">USD demo account · stored on this device</div></div><button class="btn btn-ghost btn-sm" data-action="pfx-reset-demo"><i class="fa-solid fa-rotate-left"></i> Reset demo</button></div>
+      <div class="pfx-balance"><div><div class="pfx-muted">Virtual account balance</div><strong id="pfxBalance">$${pfxMoney(data.balance)}</strong><div class="pfx-muted">USD demo account · synced to your signed-in cloud account</div></div><button class="btn btn-ghost btn-sm" data-action="pfx-reset-demo"><i class="fa-solid fa-rotate-left"></i> Reset demo</button></div>
       <div class="pfx-form-grid">
         <div class="pfx-field"><label for="pfxTradeSymbol">Market</label><select id="pfxTradeSymbol"><option value="EURUSD">EUR/USD</option><option value="GBPUSD">GBP/USD</option><option value="AUDUSD">AUD/USD</option><option value="XAUUSD">Gold / USD</option></select></div>
         <div class="pfx-field"><label for="pfxEntry">Entry price from chart</label><input id="pfxEntry" inputmode="decimal" placeholder="e.g. 1.08500"></div>
@@ -2140,7 +2192,7 @@ function pfxOpenDemoTrade(){
   if(data.open.length>=10){toast("Demo limit reached: maximum 10 open trades.","error");return;}
   const id=(crypto?.randomUUID?crypto.randomUUID():String(Date.now())+Math.random().toString(16).slice(2));
   data.open.unshift({id,symbol,direction:pfxDirection,entry,units,stop,target,markPrice:entry,openedAt:new Date().toISOString()});
-  pfxSaveDemo(data);renderCurrent();toast("Demo trade opened. No real order was placed.","success");
+  pfxSaveDemo(data).then(ok=>{if(ok){renderCurrent();toast("Demo trade saved to your cloud account. No real order was placed.","success");}});
 }
 function pfxCloseDemoTrade(id){
   const input=$("#pfxExit-"+CSS.escape(id)),exit=Number(input?.value);
@@ -2150,8 +2202,18 @@ function pfxCloseDemoTrade(id){
   const trade=data.open[index],pnl=(trade.direction==="BUY"?exit-trade.entry:trade.entry-exit)*trade.units;
   trade.exit=exit;trade.pnl=pnl;trade.closedAt=new Date().toISOString();
   data.balance+=pnl;data.open.splice(index,1);data.history.unshift(trade);data.history=data.history.slice(0,100);
-  pfxSaveDemo(data);renderCurrent();toast("Demo position closed. P&L: "+(pnl>=0?"+":"")+pfxMoney(pnl)+" USD (simulated).","success");
+  pfxSaveDemo(data).then(ok=>{if(ok){renderCurrent();toast("Demo position closed. P&L: "+(pnl>=0?"+":"")+pfxMoney(pnl)+" USD (simulated).","success");}});
 }
+function pfxUpdateCalculators(){
+  const num=id=>Number(document.getElementById(id)?.value);
+  const balance=num("pfxCalcBalance"),risk=num("pfxCalcRisk"),entry=num("pfxCalcEntry"),stop=num("pfxCalcStop");
+  const out=document.getElementById("pfxPositionResult");
+  if(out){const amount=balance*risk/100,dist=Math.abs(entry-stop),units=dist>0?amount/dist:NaN;out.innerHTML=Number.isFinite(units)&&balance>0&&risk>0&&risk<=100&&entry>0&&stop>0?`Risk amount: <strong>$${pfxMoney(amount)}</strong><br>Estimated position: <strong>${Math.floor(units).toLocaleString()} units</strong>`:"Enter valid positive values and a non-zero stop distance.";}
+  const re=num("pfxRRentry"),rs=num("pfxRRstop"),rt=num("pfxRRtarget"),side=document.getElementById("pfxRRside")?.value||"BUY",rr=document.getElementById("pfxRRResult");
+  if(rr){const riskD=side==="BUY"?re-rs:rs-re,rewD=side==="BUY"?rt-re:re-rt;rr.innerHTML=riskD>0&&rewD>0?`Risk distance: <strong>${riskD.toFixed(6)}</strong> · Reward distance: <strong>${rewD.toFixed(6)}</strong><br>Risk/reward: <strong>1 : ${(rewD/riskD).toFixed(2)}</strong>`:"For BUY, stop must be below entry and target above. For SELL, stop must be above entry and target below.";}
+}
+function initPfxCalculators(){["pfxCalcBalance","pfxCalcRisk","pfxCalcEntry","pfxCalcStop","pfxRRentry","pfxRRstop","pfxRRtarget","pfxRRside"].forEach(id=>{const el=document.getElementById(id);if(el&&!el.dataset.bound){el.dataset.bound="1";el.addEventListener("input",pfxUpdateCalculators);el.addEventListener("change",pfxUpdateCalculators);}});pfxUpdateCalculators();}
+
 function viewPrimeFxPro(){
   return `<section class="pfx-wrap">
     <div class="pfx-hero">
@@ -2161,7 +2223,45 @@ function viewPrimeFxPro(){
       <div class="pfx-actions"><a class="btn btn-primary" href="#pfx-market-chart"><i class="fa-solid fa-chart-candlestick"></i> Explore market charts</a><a class="btn btn-ghost" href="#pfx-demo-engine"><i class="fa-solid fa-flask"></i> Start demo trading</a></div>
       <div class="hero-badges"><span class="badge-pill"><i class="fa-solid fa-chart-simple"></i> Market charts</span><span class="badge-pill"><i class="fa-solid fa-wallet"></i> $10,000 virtual balance</span><span class="badge-pill"><i class="fa-solid fa-shield-halved"></i> No real-money orders</span></div>
     </div>
-    <div class="pfx-grid" id="pfx-market-chart">
+    <nav class="pfx-workspace-nav" aria-label="PRIME FX PRO workspace">
+      <a href="#pfx-overview">Overview</a>
+      <a href="#pfx-market-chart">Forex markets</a>
+      <a href="#pfx-deriv-preview">Deriv markets</a>
+      <a href="#pfx-bot-marketplace">AI bot marketplace</a>
+      <a href="#pfx-demo-engine">Demo trading</a>
+      <a href="#pfx-trading-tools">Risk tools</a>
+      <a href="#pfx-signal-centre">Signals</a>
+      <a href="#pfx-academy">Academy</a>
+    </nav>
+    <section class="pfx-overview pfx-section-anchor" id="pfx-overview">
+      <div class="pfx-overview-head"><div><h2>Trading workspace</h2><p>Your PRIME FX PRO command centre. Live feeds and automated execution will be enabled only after secure provider connections are configured.</p></div><span class="pfx-pill"><i class="fa-solid fa-shield-halved"></i> Secure workspace</span></div>
+      <div class="pfx-stat-grid">
+        <article class="pfx-stat-card"><span class="pfx-stat-label"><i class="fa-solid fa-chart-line"></i> Market data</span><strong class="pfx-stat-value">Chart view</strong><small class="pfx-stat-note">TradingView embed available</small></article>
+        <article class="pfx-stat-card"><span class="pfx-stat-label"><i class="fa-solid fa-robot"></i> AI engines</span><strong class="pfx-stat-value">In setup</strong><small class="pfx-stat-note">No live signals published</small></article>
+        <article class="pfx-stat-card"><span class="pfx-stat-label"><i class="fa-solid fa-wallet"></i> Practice account</span><strong class="pfx-stat-value">$10,000</strong><small class="pfx-stat-note">Virtual starting balance</small></article>
+        <article class="pfx-stat-card"><span class="pfx-stat-label"><i class="fa-solid fa-plug"></i> Broker execution</span><strong class="pfx-stat-value">Not connected</strong><small class="pfx-stat-note">No real orders are placed</small></article>
+      </div>
+      <div class="pfx-overview-grid">
+        <article class="pfx-panel">
+          <div class="pfx-panel-head"><div><h2>Market coverage</h2><div class="pfx-muted">Choose a market group to explore available analysis tools.</div></div><i class="fa-solid fa-globe" style="color:var(--green)"></i></div>
+          <div class="pfx-market-grid">
+            <a class="pfx-market-tile" href="#pfx-market-chart"><strong>Forex pairs</strong><span>Major and selected minor pairs</span><em>OPEN CHARTS <i class="fa-solid fa-arrow-right"></i></em></a>
+            <a class="pfx-market-tile" href="#pfx-market-chart"><strong>Gold & metals</strong><span>Supported TradingView symbols</span><em>OPEN CHARTS <i class="fa-solid fa-arrow-right"></i></em></a>
+            <a class="pfx-market-tile deriv" href="#pfx-deriv-preview"><strong>Deriv synthetic</strong><span>Provider integration required</span><em>VIEW COVERAGE <i class="fa-solid fa-arrow-right"></i></em></a>
+          </div>
+        </article>
+        <aside class="pfx-panel">
+          <div class="pfx-panel-head"><div><h2>Platform connections</h2><div class="pfx-muted">Current feature readiness</div></div><i class="fa-solid fa-link" style="color:var(--green)"></i></div>
+          <div class="pfx-status-list">
+            <div class="pfx-status-row"><div><strong>TradingView charts</strong><small>Embedded chart interface</small></div><span class="pfx-status-tag">Available</span></div>
+            <div class="pfx-status-row"><div><strong>Demo simulator</strong><small>Virtual trades only</small></div><span class="pfx-status-tag">Available</span></div>
+            <div class="pfx-status-row"><div><strong>Deriv live data</strong><small>Secure API connection needed</small></div><span class="pfx-status-tag">Setup needed</span></div>
+            <div class="pfx-status-row"><div><strong>Forex AI signals</strong><small>Analysis engine needed</small></div><span class="pfx-status-tag">Setup needed</span></div>
+          </div>
+        </aside>
+      </div>
+    </section>
+    <div class="pfx-grid pfx-section-anchor" id="pfx-market-chart">
       <div class="pfx-panel">
         <div class="pfx-panel-head"><div><h2><i class="fa-solid fa-chart-line" style="color:var(--green)"></i> Forex market chart</h2><div class="pfx-muted">Choose a market and timeframe. Prices are provided by TradingView.</div></div><span class="pfx-pill"><i class="fa-solid fa-signal"></i> External chart</span></div>
         <div class="pfx-pair-select"><label for="pfxSymbol" class="pfx-muted">Market</label><select id="pfxSymbol"><option value="FX:EURUSD">EUR / USD</option><option value="FX:GBPUSD">GBP / USD</option><option value="FX:USDJPY">USD / JPY</option><option value="OANDA:XAUUSD">Gold / USD</option><option value="FX:AUDUSD">AUD / USD</option><option value="FX:USDCHF">USD / CHF</option></select><label for="pfxInterval" class="pfx-muted">Timeframe</label><select id="pfxInterval"><option value="1">1 minute</option><option value="5" selected>5 minutes</option><option value="15">15 minutes</option><option value="60">1 hour</option><option value="240">4 hours</option><option value="D">1 day</option></select></div>
@@ -2184,12 +2284,39 @@ function viewPrimeFxPro(){
       <div class="section-head"><div><h2 class="section-title"><i class="fa-solid fa-flask"></i> PRIME FX PRO Demo</h2><p class="section-sub">A working local practice terminal with virtual funds.</p></div><span class="pfx-pill">FREE DEMO</span></div>
       ${pfxRenderDemo()}
     </section>
+    <section class="section pfx-section-anchor" id="pfx-trading-tools">
+      <div class="section-head"><div><h2 class="section-title"><i class="fa-solid fa-calculator"></i> Trading risk tools</h2><p class="section-sub">Calculate risk and position sizing before placing a trade. These tools do not send orders or guarantee outcomes.</p></div><span class="pfx-pill">Educational tools</span></div>
+      <div class="pfx-tools-grid">
+        <article class="pfx-tool-card"><h3>Position size calculator</h3><p>Estimate units from account equity, risk percentage and stop distance.</p><div class="pfx-tool-fields"><label>Account balance (USD)<input id="pfxCalcBalance" type="number" min="1" step="0.01" value="1000"></label><label>Risk (%)<input id="pfxCalcRisk" type="number" min="0.01" max="100" step="0.01" value="1"></label><label>Entry price<input id="pfxCalcEntry" type="number" min="0.000001" step="any" value="1.085"></label><label>Stop-loss price<input id="pfxCalcStop" type="number" min="0.000001" step="any" value="1.080"></label></div><div class="pfx-tool-result" id="pfxPositionResult" aria-live="polite">Risk amount: <strong>$10.00</strong><br>Estimated position: <strong>2,000 units</strong></div><p style="margin:9px 0 0">Simplified estimate assumes USD account and USD-quoted instrument; pip value, contract size, leverage, fees and currency conversion can change actual broker sizing.</p></article>
+        <article class="pfx-tool-card"><h3>Risk-to-reward calculator</h3><p>Compare the distance from entry to stop-loss and take-profit.</p><div class="pfx-tool-fields"><label>Entry price<input id="pfxRRentry" type="number" min="0.000001" step="any" value="1.085"></label><label>Stop-loss<input id="pfxRRstop" type="number" min="0.000001" step="any" value="1.080"></label><label>Take-profit<input id="pfxRRtarget" type="number" min="0.000001" step="any" value="1.095"></label><label>Direction<select id="pfxRRside"><option value="BUY">BUY</option><option value="SELL">SELL</option></select></label></div><div class="pfx-tool-result" id="pfxRRResult" aria-live="polite">Risk: 0.00500 · Reward: 0.01000<br>Risk/reward: <strong>1 : 2.00</strong></div><p style="margin:9px 0 0">A ratio is not a probability of success. Always account for spread, slippage and execution costs.</p></article>
+      </div>
+    </section>
+    <section class="section pfx-section-anchor" id="pfx-deriv-preview">
+      <div class="section-head"><div><h2 class="section-title"><i class="fa-solid fa-wave-square"></i> Deriv market coverage</h2><p class="section-sub">Prepare the Deriv analysis workspace. Only instruments returned by the official connected API will be enabled.</p></div><span class="pfx-pill">API integration pending</span></div>
+      <div class="pfx-market-grid">
+        <article class="pfx-market-tile deriv"><strong>Volatility indices</strong><span>Volatility market analysis</span><em>DERIV CONNECTION REQUIRED</em></article>
+        <article class="pfx-market-tile deriv"><strong>Boom & Crash</strong><span>Specialised tick and trend analysis</span><em>DERIV CONNECTION REQUIRED</em></article>
+        <article class="pfx-market-tile deriv"><strong>Step Index</strong><span>Price movement and structure</span><em>DERIV CONNECTION REQUIRED</em></article>
+      </div>
+      <div class="pfx-note-strip" style="margin-top:12px"><strong>Data integrity:</strong> No synthetic-index prices, signals or results are displayed until a verified Deriv API connection is available.</div>
+    </section>
+    <section class="section pfx-section-anchor" id="pfx-bot-marketplace">
+      <div class="section-head"><div><h2 class="section-title"><i class="fa-solid fa-robot"></i> AI bot marketplace</h2><p class="section-sub">A planned catalogue of specialised analysis products. Paid activation will be connected after bot services and secure subscription entitlements are implemented.</p></div><span class="pfx-pill">Marketplace preview</span></div>
+      <div class="pfx-bot-market">
+        <article class="pfx-bot-card"><span class="pfx-bot-icon"><i class="fa-solid fa-chart-line"></i></span><h3>PRIME Forex AI</h3><p>Multi-timeframe analysis for major and selected minor currency pairs, with structured BUY/SELL setups.</p><div class="pfx-bot-meta"><span class="pfx-bot-state">Engine setup needed</span></div><a class="btn btn-ghost btn-sm" href="#pfx-market-chart">Explore Forex charts</a></article>
+        <article class="pfx-bot-card"><span class="pfx-bot-icon"><i class="fa-solid fa-wave-square"></i></span><h3>PRIME Deriv AI</h3><p>Analysis for supported Deriv synthetic markets using verified tick and historical data.</p><div class="pfx-bot-meta"><span class="pfx-bot-state">API setup needed</span></div><a class="btn btn-ghost btn-sm" href="#pfx-deriv-preview">View Deriv coverage</a></article>
+        <article class="pfx-bot-card"><span class="pfx-bot-icon"><i class="fa-solid fa-bolt"></i></span><h3>Boom & Crash AI</h3><p>Dedicated market scanner for supported Boom and Crash instruments and their price behaviour.</p><div class="pfx-bot-meta"><span class="pfx-bot-state">Engine setup needed</span></div><a class="btn btn-ghost btn-sm" href="#pfx-deriv-preview">View market group</a></article>
+        <article class="pfx-bot-card"><span class="pfx-bot-icon"><i class="fa-solid fa-stopwatch"></i></span><h3>Scalping AI</h3><p>Short-timeframe setups with volatility filters, entry planning and defined risk parameters.</p><div class="pfx-bot-meta"><span class="pfx-bot-state">Planned</span></div></article>
+        <article class="pfx-bot-card"><span class="pfx-bot-icon"><i class="fa-solid fa-chart-area"></i></span><h3>Swing Trading AI</h3><p>Higher-timeframe trend and pullback analysis for longer-duration trading plans.</p><div class="pfx-bot-meta"><span class="pfx-bot-state">Planned</span></div></article>
+        <article class="pfx-bot-card"><span class="pfx-bot-icon"><i class="fa-solid fa-robot"></i></span><h3>Auto Trader</h3><p>Optional broker execution with customer authorisation, demo-first testing and strict risk controls.</p><div class="pfx-bot-meta"><span class="pfx-bot-state">Not connected</span></div></article>
+      </div>
+      <div class="pfx-note-strip" style="margin-top:13px"><strong>Marketplace status:</strong> These cards describe planned products, not currently operating AI bots. Prices, checkout and automatic access will be activated only when each bot has a working service and a verified subscription flow.</div>
+    </section>
     <section class="section">
-      <div class="section-head"><div><h2 class="section-title"><i class="fa-solid fa-cubes"></i> Trading products</h2><p class="section-sub">Separate products and subscriptions are planned.</p></div></div>
+      <div class="section-head"><div><h2 class="section-title"><i class="fa-solid fa-download"></i> MT5 demo prototype</h2><p class="section-sub">Existing downloadable practice Expert Advisor.</p></div><span class="pfx-pill">Demo only</span></div>
       <div class="pfx-feature-grid">
-        <article class="pfx-feature"><i class="fa-solid fa-chart-candlestick"></i><h3>PRIME Forex Bot</h3><p>MT5 demo-only Expert Advisor prototype with EMA crossover, RSI confirmation, spread filter, stop-loss and take-profit.</p><span class="tag tag-pending">Demo prototype v1</span><p style="margin-top:10px"><a class="btn btn-primary btn-sm" href="PRIME_FX_PRO_MT5_DEMO_BOT_v1.zip" download><i class="fa-solid fa-download"></i> Download MT5 demo bot</a></p></article>
-        <article class="pfx-feature"><i class="fa-solid fa-arrow-trend-up"></i><h3>PRIME Deriv Bot</h3><p>Separate Deriv API demo integration, subject to official API and commercial-use requirements.</p><span class="tag tag-pending">In development</span></article>
-        <article class="pfx-feature"><i class="fa-solid fa-crown"></i><h3>Live membership</h3><p>Paid live bot access will be separate from football VIP. Live execution is not enabled in this version.</p><span class="tag tag-pending">Coming later</span></article>
+        <article class="pfx-feature"><i class="fa-solid fa-chart-candlestick"></i><h3>PRIME Forex Bot – MT5</h3><p>Demo-only Expert Advisor prototype with EMA crossover, RSI confirmation, spread filter, stop-loss and take-profit.</p><span class="tag tag-pending">Demo prototype v1</span><p style="margin-top:10px"><a class="btn btn-primary btn-sm" href="PRIME_FX_PRO_MT5_DEMO_BOT_v1.zip" download><i class="fa-solid fa-download"></i> Download MT5 demo bot</a></p></article>
+        <article class="pfx-feature"><i class="fa-solid fa-shield-halved"></i><h3>Safe testing first</h3><p>Use a broker demo account and Strategy Tester. Website subscription does not connect an MT5 account or place orders.</p><span class="tag tag-pending">Demo guidance</span></article>
       </div>
     </section>
     <section class="section">
@@ -2200,6 +2327,35 @@ function viewPrimeFxPro(){
         <article class="pfx-feature"><strong>3. Test before use</strong><p>Run Strategy Tester and demo forward tests. Check broker symbol, lot size, spread and Journal messages.</p></article>
       </div>
       <div class="pfx-callout" style="margin-top:12px"><strong>Connection status:</strong> This website does not yet connect to MT5 accounts or synchronise customer profiles. The EA runs inside the customer's MT5 terminal and is restricted to demo accounts. Website login, central licence verification and secure account linking are a later backend stage.</div>
+    </section>
+    <section class="section pfx-section-anchor" id="pfx-signal-centre">
+      <div class="section-head"><div><h2 class="section-title"><i class="fa-solid fa-tower-broadcast"></i> AI signal centre</h2><p class="section-sub">A verified signal feed will appear here after the market-data and analysis engine is connected.</p></div><span class="pfx-pill">Engine connection required</span></div>
+      <div class="pfx-panel">
+        <div class="pfx-status-list">
+          <div class="pfx-status-row"><div><strong>Forex AI signals</strong><small>Requires a licensed/approved Forex data source and analysis service.</small></div><span class="pfx-status-tag">Not connected</span></div>
+          <div class="pfx-status-row"><div><strong>Deriv synthetic signals</strong><small>Requires Deriv API authorisation and verified tick/history data.</small></div><span class="pfx-status-tag">Not connected</span></div>
+          <div class="pfx-status-row"><div><strong>Signal verification</strong><small>Entry, stop, target, expiry and outcome must be recorded from real market data.</small></div><span class="pfx-status-tag">Awaiting data</span></div>
+        </div>
+        <div class="pfx-callout" style="margin-top:12px"><strong>No fabricated signals:</strong> This panel intentionally does not publish invented BUY/SELL calls, confidence scores or win rates. Once a real analysis feed is connected, verified signals can be shown here.</div>
+      </div>
+    </section>
+    <section class="section pfx-section-anchor" id="pfx-academy">
+      <div class="section-head"><div><h2 class="section-title"><i class="fa-solid fa-graduation-cap"></i> PRIME Trading Academy</h2><p class="section-sub">Practical learning areas for using the charts, risk tools and demo terminal.</p></div><span class="pfx-pill">Learning centre</span></div>
+      <div class="pfx-feature-grid">
+        <article class="pfx-feature"><strong>01 · Market structure</strong><p>Learn trend direction, swing highs/lows, support and resistance, and multi-timeframe context before planning a setup.</p></article>
+        <article class="pfx-feature"><strong>02 · Risk management</strong><p>Set a maximum account risk, calculate position size, and define stop-loss and take-profit levels before entry.</p></article>
+        <article class="pfx-feature"><strong>03 · Demo practice</strong><p>Use the virtual trading terminal to practise entries and exits. Demo outcomes are simulated and are not proof of live profitability.</p></article>
+        <article class="pfx-feature"><strong>04 · Deriv market knowledge</strong><p>Understand contract types and synthetic-market risks. Availability and product specifications must be confirmed with Deriv.</p></article>
+      </div>
+    </section>
+    <section class="section pfx-section-anchor" id="pfx-account-readiness">
+      <div class="section-head"><div><h2 class="section-title"><i class="fa-solid fa-shield-halved"></i> Account and execution readiness</h2><p class="section-sub">What is available in this test build and what needs a secure provider connection.</p></div></div>
+      <div class="pfx-panel"><div class="pfx-status-list">
+        <div class="pfx-status-row"><div><strong>PRIME TIPS EMPIRE sign-in</strong><small>Uses the existing Firebase Authentication account.</small></div><span class="pfx-status-tag">Existing site auth</span></div>
+        <div class="pfx-status-row"><div><strong>Demo account cloud sync</strong><small>Uses the signed-in user's Firestore demo-account document.</small></div><span class="pfx-status-tag">Rules required</span></div>
+        <div class="pfx-status-row"><div><strong>Bot purchase and subscription activation</strong><small>Must be added to the existing verified payment flow and entitlement checks.</small></div><span class="pfx-status-tag">Not connected</span></div>
+        <div class="pfx-status-row"><div><strong>Live auto trading</strong><small>Requires a secure backend, user-authorised broker tokens and hard risk limits.</small></div><span class="pfx-status-tag">Disabled</span></div>
+      </div></div>
     </section>
     <div class="pfx-callout"><strong>Risk warning:</strong> Forex and derivatives trading involve substantial risk. This demo terminal is educational, runs in this browser and does not connect to a broker. Simulated results do not predict live results.</div>
   </section>`;
@@ -4234,7 +4390,7 @@ document.addEventListener("click", async (e) => {
   if(action==="pfx-direction"){pfxDirection=t.dataset.direction==="SELL"?"SELL":"BUY";$("#pfxBuyBtn")?.classList.toggle("active",pfxDirection==="BUY");$("#pfxBuyBtn")?.classList.toggle("buy",pfxDirection==="BUY");$("#pfxSellBtn")?.classList.toggle("active",pfxDirection==="SELL");$("#pfxSellBtn")?.classList.toggle("sell",pfxDirection==="SELL");return;}
   if(action==="pfx-open-trade"){pfxOpenDemoTrade();return;}
   if(action==="pfx-close-trade"){pfxCloseDemoTrade(t.dataset.id);return;}
-  if(action==="pfx-reset-demo"){if(!confirm("Reset your local demo account to $10,000 and erase its open and closed demo trades?"))return;pfxSaveDemo({balance:PFX_START_BALANCE,open:[],history:[]});renderCurrent();toast("Demo account reset.","success");return;}
+  if(action==="pfx-reset-demo"){if(!confirm("Reset your cloud demo account to $10,000 and erase its open and closed demo trades?"))return;pfxSaveDemo({balance:PFX_START_BALANCE,open:[],history:[]}).then(ok=>{if(ok){renderCurrent();toast("Cloud demo account reset.","success");}});return;}
   if(action==="telegram-membership-request"){await loadTelegramMembership();openTelegramMembershipRequest(t.dataset.plan);return;}
   if(action==="telegram-membership-submit"){const form=$("#telegramMembershipRequestForm");if(!form?.reportValidity())return;const b=t;b.disabled=true;try{const v=Object.fromEntries(new FormData(form).entries());const plan=state.telegramMembership.plans.find(p=>p.id===v.planId);await addDoc(collection(db,"telegram_membership_requests"),{uid:state.user.uid,email:state.user.email||"",name:v.name.trim(),telegram:v.telegram.trim().replace(/^@/,""),phone:v.phone.trim(),planId:plan.id,planName:plan.name,days:Number(plan.days),price:Number(plan.price),status:"pending",createdAt:serverTimestamp()});$("#telegramMembershipRequestMessage").textContent="Request sent. Admin will contact you to confirm payment and access.";toast("Membership request submitted.","success");}catch(err){$("#telegramMembershipRequestMessage").textContent=err.message;toast("Could not submit request: "+err.message,"error");}finally{b.disabled=false;}return;}
   if(action==="telegram-membership-status"){if(!state.isAdmin)return;try{await updateDoc(doc(db,"telegram_membership_requests",t.dataset.id),{status:t.dataset.status,reviewedAt:serverTimestamp(),reviewedBy:state.user.uid});await loadTelegramMembership(true);renderCurrent();toast("Membership request updated.","success");}catch(err){toast(err.message,"error");}return;}
@@ -4907,7 +5063,8 @@ $("#siteLogo").addEventListener("dblclick", (e) => {
    AFTER RENDER — focus restore + chart
    ===================================================================== */
 function afterRender() {
-  if (parseRoute().base === "prime-fx-pro") initPrimeFxChart();
+  if (parseRoute().base === "prime-fx-pro") { initPrimeFxChart(); initPfxCalculators(); pfxLoadDemoCloud(); }
+  else if (pfxDemoUnsub) { pfxDemoUnsub(); pfxDemoUnsub=null; pfxDemoLoadedUid=""; }
   if(parseRoute().base==="earnings") loadPteEarningsHub();
   if(parseRoute().base==="community"){const postId=new URLSearchParams(location.hash.split("?")[1]||"").get("post");if(postId)document.querySelector(`[data-post="${CSS.escape(postId)}"]`)?.scrollIntoView({behavior:"smooth",block:"center"});}
   if (location.hash === "#/admin" && state.adminTab === "appearance") updateAppearancePreview();
