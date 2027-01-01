@@ -1,0 +1,20 @@
+{
+  "id": "/",
+  "name": "Prime Tips Empire",
+  "short_name": "Prime Tips",
+  "description": "Prime Tips Empire football news, fixtures, results and analysis.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#ffffff",
+  "theme_color": "#0b1f3a",
+  "icons": [
+    {
+      "src": "/icons/pte-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
